@@ -5,6 +5,8 @@ export type RunResult = {
   repeat: number;
   mode: string;
   correct: boolean;
+  /** Secondary grade: every gold value appears in the prose answer (lib/grade.ts). */
+  correctValues?: boolean;
   /** Cogito only: the badge shown with the answer. */
   badge?: string;
   /** Outer Door decision on this question (Cogito modes with the Outer Door on). */
@@ -24,6 +26,8 @@ export type Summary = {
   runs: number;
   accuracy: number;
   accuracyCi95: [number, number];
+  /** The lenient prose grade, for comparison. */
+  valuesAccuracy: number | null;
   verifiedRate: number | null;
   /** Of the answers badged Verified, how many were correct. */
   verifiedPrecision: number | null;
@@ -78,6 +82,7 @@ export function summarize(mode: string, results: RunResult[]): Summary {
     runs: n,
     accuracy: n ? correct / n : 0,
     accuracyCi95: wilson(correct, n),
+    valuesAccuracy: n && rs.some((r) => r.correctValues !== undefined) ? rs.filter((r) => r.correctValues).length / n : null,
     verifiedRate: badged.length ? verified.length / badged.length : null,
     verifiedPrecision: verified.length ? verifiedCorrect / verified.length : null,
     outerDoorFalseRefusals: doors.length ? doors.filter((r) => r.outerDoor === "deny" || r.outerDoor === "partial").length : null,

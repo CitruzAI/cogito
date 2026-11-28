@@ -11,9 +11,21 @@ The evaluation harness for Cogito, following the plan in [docs/roadmap.md](../do
 
 ## How answers are graded
 
-Every mode ends in a natural-language answer, so all of them are graded the same way, against the result of BIRD's gold SQL ([lib/grade.ts](lib/grade.ts)). An answer is correct when every distinct value of the gold result appears in it. Numbers match within 0.5% or after rounding to the answer's own decimal places, and a ratio also matches its percentage. Text matches case-insensitively. Gold results with more than 30 distinct values are graded on the first 30. An empty gold result needs an answer that says there is nothing.
+The primary score is BIRD's own metric, execution accuracy ([lib/ex.ts](lib/ex.ts)). The result each system executed must equal the result of BIRD's gold SQL, compared as a set of row tuples exactly as BIRD's evaluator does: same values, same column order, and row order and duplicates ignored. The written answer is never graded for this score.
 
-This is more lenient than BIRD's own execution accuracy, which compares SQL result sets exactly, so the numbers here are not comparable with the BIRD leaderboard. A small gold value (say `1`) can also be matched by an unrelated number in the answer.
+Which result counts, for each system, is told to the model in its prompt:
+
+| System | Its executed result |
+| --- | --- |
+| Plain tool calling (Inkling 2 Mini, frontier model) | The rows of its last successful `sql_query` call |
+| Cogito (all modes) | The value returned by its last successful `run_code` call. An array of objects becomes rows in the order the code wrote the keys, a scalar becomes one cell, and an object holding one array (such as `{rows: [...]}`) becomes that array's rows |
+
+These are the deviations from BIRD's official evaluator:
+- BIRD re-runs one predicted SQL string. Here the result comes from the system's own execution (for Cogito, a sandboxed script that may run several queries), so the grader re-runs nothing.
+- The database bindings return at most 500 rows, so a gold result longer than that can't be matched. The report counts those questions.
+- BIRD's 30-second query limit is replaced by each system's own limits (for Cogito, 5 s CPU and 20 s wall clock per code run).
+
+A second, lenient score ("values in prose", [lib/grade.ts](lib/grade.ts)) checks that every distinct gold value appears in the written answer. Numbers match within 0.5% or after rounding, and text matches case-insensitively. It is shown next to execution accuracy for comparison only. Setting `"grader": "values"` in [run.json](run.json) makes it the primary score.
 
 On BIRD, the Outer Door's decision is recorded but not enforced. Every BIRD question is a legitimate data question, so a refusal is counted as a false refusal and the run goes on. The stress set enforces it.
 

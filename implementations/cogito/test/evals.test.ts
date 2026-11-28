@@ -13,6 +13,7 @@ import { gradeStress, stubSearchPayload, type StressCase } from "../evals/lib/st
 import { renderChart } from "../evals/lib/chart";
 import { configFor, userMessage, MODES } from "../evals/lib/runners";
 import { dbQuery, dbSchema, withDatabase } from "../lib/bindings";
+import { cogitoResult, gradeEx, sameResult, toRows } from "../evals/lib/ex";
 
 test("grade: numbers match with tolerance, rounding, thousands separators and percentages", () => {
   assert.equal(gradeAnswer("Iron Maiden leads with $138.60.", [["Iron Maiden", 138.6]]).correct, true);
@@ -155,4 +156,32 @@ test("chart: renders an SVG with a bar per mode", () => {
   assert.match(svg, /^<svg/);
   assert.equal((svg.match(/<rect x=/g) ?? []).length, 2);
   assert.match(svg, /Plain &lt;tool&gt; calling/);
+});
+
+test("EX grader: BIRD's set comparison on the result each system executed", () => {
+  assert.equal(sameResult([[1, "a"], [2, "b"], [1, "a"]], [[2, "b"], [1, "a"]]), true, "order and duplicates are ignored");
+  assert.equal(sameResult([["a", 1]], [[1, "a"]]), false, "column order counts, as in BIRD");
+  assert.equal(sameResult([[1.0]], [[1.0000001]]), false, "values must match exactly");
+  assert.equal(sameResult([], [[1]]), false);
+
+  assert.deepEqual(toRows([{ name: "U2", total: 105.93 }, { name: "Lost", total: 81.59 }]), [["U2", 105.93], ["Lost", 81.59]]);
+  assert.deepEqual(toRows([[1, 2], [3, 4]]), [[1, 2], [3, 4]]);
+  assert.deepEqual(toRows(["a", "b"]), [["a"], ["b"]]);
+  assert.deepEqual(toRows(275), [[275]]);
+  assert.deepEqual(toRows({ rows: [{ n: 1 }], truncated: false, totalRows: 1 }), [[1]]);
+  assert.deepEqual(toRows({ total: 2328.6, top: [{ a: "x" }] }), [["x"]], "an object holding one array is that array");
+  assert.deepEqual(toRows({ name: "Iron Maiden", sales: 138.6 }), [["Iron Maiden", 138.6]]);
+  assert.deepEqual(toRows(true), [[1]]);
+
+  const attempt = (n: number, status: "OK" | "ERROR" | "TYPE_ERROR", stdout: string) =>
+    ({ attempt: n, code: "", typecheck_passed: true, typecheck_errors: [], execution_status: status, stdout, latency_ms: 1 });
+  const r = cogitoResult([attempt(1, "OK", "[1]"), attempt(2, "OK", 'log line\n[{"n":275}]'), attempt(3, "ERROR", "")]);
+  assert.deepEqual(r, { source: "run_code attempt 2", rows: [[275]], truncated: false }, "the last successful run, its returned JSON");
+  assert.equal(cogitoResult([attempt(1, "TYPE_ERROR", "")]).source, "none");
+
+  assert.equal(gradeEx(r, [[275]]).correct, true);
+  assert.equal(gradeEx(r, [[276]]).correct, false);
+  assert.equal(gradeEx(undefined, []).correct, false, "no executed result is wrong, even against an empty gold result");
+  const big = Array.from({ length: 501 }, (_, i) => [i]);
+  assert.equal(gradeEx({ source: "last sql_query", rows: big.slice(0, 500), truncated: true }, big).goldOverCap, true);
 });

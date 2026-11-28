@@ -6,7 +6,8 @@
 // Results are appended as JSON lines and the run resumes: a (question, repeat) already in the output is skipped.
 import fs from "node:fs";
 import path from "node:path";
-import { answer, MODES, isCogito, type Mode } from "./lib/runners";
+import { answer, graderFromEnv, MODES, isCogito, type Mode } from "./lib/runners";
+import { gradeEx } from "./lib/ex";
 import { gradeAnswer } from "./lib/grade";
 import { stratifiedSlice, type BirdQuestion } from "./lib/slice";
 import { dbPathFor, goldRows, loadQuestions } from "./lib/bird-data";
@@ -54,6 +55,7 @@ async function main() {
   const concurrency = Number(arg("concurrency", "4"));
   const out = arg("out", path.join("evals", "results", `${set}-${mode}.jsonl`))!;
   const ids = new Set(idsFor(set, questions));
+  const grader = graderFromEnv();
   const byId = questions.filter((q) => ids.has(q.question_id));
 
   fs.mkdirSync(path.dirname(out), { recursive: true });
@@ -66,7 +68,7 @@ async function main() {
     }
   }
   const jobs = byId.flatMap((q) => Array.from({ length: repeat }, (_, k) => ({ q, repeat: k + 1 }))).filter((j) => !done.has(`${j.q.question_id}:${j.repeat}`));
-  console.log(`[bird] ${mode} on ${set}: ${byId.length} questions × ${repeat}, ${jobs.length} to run`);
+  console.log(`[bird] ${mode} on ${set} (grader: ${grader}): ${byId.length} questions × ${repeat}, ${jobs.length} to run`);
 
   let n = 0;
   let spent = 0;
@@ -74,10 +76,12 @@ async function main() {
     const gold = goldRows(q);
     const a = await answer(mode, { question: q.question, evidence: q.evidence }, dbPathFor(q.db_id));
     const g = gradeAnswer(a.text, gold);
+    // EX grades the result data the system executed (evals/lib/ex.ts); the value grade is kept as a second column.
+    const ex = gradeEx(a.result, gold);
     spent += a.costUsd;
     const row = {
-      question_id: q.question_id, db_id: q.db_id, difficulty: q.difficulty, repeat: k, mode,
-      correct: !a.error && g.correct, grade: g, ...(isCogito(mode) ? { badge: a.badge ?? null, outerDoor: a.outerDoor } : {}),
+      question_id: q.question_id, db_id: q.db_id, difficulty: q.difficulty, repeat: k, mode, grader,
+      correct: !a.error && (grader === "ex" ? ex.correct : g.correct), correctEx: !a.error && ex.correct, correctValues: !a.error && g.correct, ex, grade: g, ...(isCogito(mode) ? { badge: a.badge ?? null, outerDoor: a.outerDoor } : {}),
       costUsd: a.costUsd, costComplete: a.costComplete, latencyMs: a.latencyMs, steps: a.steps,
       ...(a.error ? { error: a.error } : {}), answer: a.text.slice(0, 4000),
     };

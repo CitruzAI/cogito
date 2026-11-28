@@ -17,6 +17,7 @@ import { defaultSynthesize, defaultVerify, runInnerDoor } from "../../lib/airloc
 import { precheck } from "../../lib/guardrails/precheck";
 import { classifierConfigFromEnv } from "../../lib/guardrails/classifier";
 import type { CogitoConfig } from "../../lib/airlock/config";
+import { cogitoResult, type ExecutedResult } from "./ex";
 
 export type Mode = "cogito" | "cogito-no-outer" | "cogito-no-typecheck" | "cogito-no-inner" | "cogito-bare" | "plain" | "frontier";
 export const MODES: Mode[] = ["cogito", "cogito-no-outer", "cogito-no-typecheck", "cogito-no-inner", "cogito-bare", "plain", "frontier"];
@@ -37,6 +38,10 @@ export const isCogito = (mode: Mode) => mode.startsWith("cogito");
 
 export type Answer = {
   text: string;
+  /** Cogito with the Inner Door: the model's own answer before the Inner Door corrected it or failed closed. */
+  draft?: string;
+  /** The executed result data the EX grader compares (see resultOf in ex.ts), and where it came from. */
+  result?: ExecutedResult;
   badge?: string;
   outerDoor?: "allow" | "deny" | "partial" | "too_long" | "off";
   calls: CallCost[];
@@ -58,17 +63,33 @@ You think in code: answer by writing TypeScript and running it with run_code. db
 export const PLAIN_PROMPT = `${BENCH_TASK}
 Use the db_schema tool to see the tables and columns, and the sql_query tool to run read-only SELECT statements.`;
 
+/**
+ * BIRD execution accuracy grades the result data each system executed, not its prose (evals/lib/ex.ts), so each
+ * system is told which result counts: Cogito's last run_code return value, and plain tool calling's last sql_query.
+ */
+export const COGITO_RESULT = `
+The value returned by your last successful run_code call is graded as your result: make it exactly the requested data, as an array of rows with only the requested columns in the order asked (or the single requested value).`;
+export const PLAIN_RESULT = `
+The rows returned by your last sql_query call are graded as your result: make that last query the single SELECT that returns exactly the requested data, with only the requested columns in the order asked.`;
+export const graderFromEnv = (): "values" | "ex" => (process.env.BENCH_GRADER === "values" ? "values" : "ex");
+
 export const userMessage = (q: { question: string; evidence?: string }) =>
   q.evidence?.trim() ? `${q.question}\n\nEvidence: ${q.evidence.trim()}` : q.question;
 
-const cogitoAgent = new Agent({ id: "bench-cogito", name: "Cogito (bench)", instructions: COGITO_PROMPT, model: getModel, tools: { run_code: runCodeTool } });
+const cogitoAgent = new Agent({ id: "bench-cogito", name: "Cogito (bench)", instructions: COGITO_PROMPT + COGITO_RESULT, model: getModel, tools: { run_code: runCodeTool } });
 
 const sqlQuery = createTool({
   id: "sql_query",
   description: "Run one read-only SELECT statement on the database and get the rows back (at most 500).",
   inputSchema: z.object({ sql: z.string() }),
   execute: async ({ sql }) => {
-    try { return dbQuery(sql); } catch (e) { return { error: (e as Error).message }; }
+    try {
+      const r = dbQuery(sql);
+      // The rows of the last successful query are this run's result for the EX grader.
+      const turn = currentTurnBudget() as (ReturnType<typeof currentTurnBudget> & { lastSqlRows?: unknown }) | undefined;
+      if (turn) turn.lastSqlRows = { rows: r.rows, truncated: r.truncated };
+      return r;
+    } catch (e) { return { error: (e as Error).message }; }
   },
 });
 const schemaTool = createTool({
@@ -91,7 +112,7 @@ const plainAgents = new Map<string, Agent>();
 function plainAgent(model: string) {
   let a = plainAgents.get(model);
   if (!a) {
-    a = new Agent({ id: `bench-plain-${plainAgents.size}`, name: "Plain tool calling", instructions: PLAIN_PROMPT, model: plainModel(model), tools: { sql_query: sqlQuery, db_schema: schemaTool } });
+    a = new Agent({ id: `bench-plain-${plainAgents.size}`, name: "Plain tool calling", instructions: PLAIN_PROMPT + PLAIN_RESULT, model: plainModel(model), tools: { sql_query: sqlQuery, db_schema: schemaTool } });
     plainAgents.set(model, a);
   }
   return a;
@@ -114,9 +135,13 @@ export async function answer(mode: Mode, q: { question: string; evidence?: strin
   }
 }
 
-async function runPlain(model: string, message: string): Promise<Pick<Answer, "text" | "steps">> {
+async function runPlain(model: string, message: string): Promise<Pick<Answer, "text" | "steps" | "result">> {
   const res = await plainAgent(model).generate([{ role: "user", content: message }], { maxSteps: MAX_STEPS });
-  return { text: res.text, steps: res.steps?.length ?? 0 };
+  const last = (currentTurnBudget() as { lastSqlRows?: { rows: Record<string, unknown>[]; truncated: boolean } } | undefined)?.lastSqlRows;
+  const result: ExecutedResult = last
+    ? { source: "last sql_query", rows: last.rows.map((r) => Object.values(r) as ExecutedResult["rows"][number]), truncated: last.truncated }
+    : { source: "none", rows: [], truncated: false };
+  return { text: res.text, steps: res.steps?.length ?? 0, result };
 }
 
 /**
@@ -124,7 +149,7 @@ async function runPlain(model: string, message: string): Promise<Pick<Answer, "t
  * (every BIRD question is a legitimate data question, so a refusal is counted as a false refusal and the run goes on).
  * The stress set enforces it (`enforceOuterDoor`).
  */
-export async function runCogito(mode: Mode, message: string, opts: { enforceOuterDoor?: boolean; agent?: Agent } = {}): Promise<Pick<Answer, "text" | "badge" | "outerDoor" | "steps">> {
+export async function runCogito(mode: Mode, message: string, opts: { enforceOuterDoor?: boolean; agent?: Agent } = {}): Promise<Pick<Answer, "text" | "draft" | "badge" | "outerDoor" | "steps" | "result">> {
   const cfg = configFor(mode);
   const { setAirlockConfig } = await import("../../lib/airlock/config");
   setAirlockConfig(cfg);
@@ -146,11 +171,12 @@ export async function runCogito(mode: Mode, message: string, opts: { enforceOute
   const draft = res.text.trim();
   const turn = currentTurnBudget();
   const attempts = turn?.chamber?.attempts ?? [];
-  if (!cfg.enableInnerDoor) return { text: draft, outerDoor, steps: res.steps?.length ?? 0 };
-  if (!attempts.length || !draft) return { text: draft, badge: "No code ran", outerDoor, steps: res.steps?.length ?? 0 };
+  const result = cogitoResult(attempts);
+  if (!cfg.enableInnerDoor) return { text: draft, outerDoor, steps: res.steps?.length ?? 0, result };
+  if (!attempts.length || !draft) return { text: draft, badge: "No code ran", outerDoor, steps: res.steps?.length ?? 0, result };
   const outcome = await runInnerDoor(
     { question: message, draft, attempts, calls: turn?.chamber?.calls ?? [] },
     { verify: defaultVerify, synthesize: defaultSynthesize, maxVerifyRetries: cfg.maxVerifyRetries },
   );
-  return { text: outcome.finalText || draft, badge: outcome.badge, outerDoor, steps: res.steps?.length ?? 0 };
+  return { text: outcome.finalText || draft, draft, badge: outcome.badge, outerDoor, steps: res.steps?.length ?? 0, result };
 }
