@@ -1,0 +1,25 @@
+{
+  "name": "airlock-pattern",
+  "private": true,
+  "description": "The Airlock Pattern: specification and implementations",
+  "license": "Apache-2.0",
+  "workspaces": [
+    "implementations/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w implementations/cogito",
+    "build": "npm run build -w implementations/cogito",
+    "start": "npm run start -w implementations/cogito",
+    "typecheck": "npm run typecheck --workspaces",
+    "test": "npm test --workspaces",
+    "replay": "npm run replay -w implementations/cogito --"
+  },
+  "engines": {
+    "node": "22.x"
+  },
+  "overrides": {
+    "@copilotkit/sqlite-runner": {
+      "better-sqlite3": "^13.2.0"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "$schema": "https://schema.railpack.com",
+  "deploy": {
+    "startCommand": "cd implementations/cogito && ../../node_modules/.bin/next start"
+  }
+}

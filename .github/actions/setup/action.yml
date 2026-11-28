@@ -1,0 +1,17 @@
+name: setup
+description: Node 22 and the workspace's node_modules, restored from cache when the lockfile is unchanged.
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with: { node-version: 22 }
+    - id: cache
+      uses: actions/cache@v4
+      with:
+        path: |
+          node_modules
+          implementations/*/node_modules
+        key: node-modules-${{ runner.os }}-node22-${{ hashFiles('package-lock.json') }}
+    - if: steps.cache.outputs.cache-hit != 'true'
+      run: npm ci
+      shell: bash

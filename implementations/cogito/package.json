@@ -1,0 +1,64 @@
+{
+  "name": "@citruzai/cogito",
+  "private": true,
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "cogito": "bin/cogito.mjs"
+  },
+  "scripts": {
+    "predev": "node scripts/copy-ort.mjs",
+    "dev": "next dev -p 3200",
+    "prebuild": "node scripts/copy-ort.mjs",
+    "build": "next build",
+    "start": "next start -p ${PORT:-3200}",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test --test-concurrency=1 ${TEST_SHARD:+--test-shard=$TEST_SHARD} test/*.test.ts",
+    "ask": "node scripts/ask.mjs",
+    "replay": "node bin/cogito.mjs replay"
+  },
+  "dependencies": {
+    "@ag-ui/client": "^1.0.5",
+    "@ag-ui/core": "^1.0.5",
+    "@ag-ui/mastra": "^2.0.2",
+    "@ai-sdk/anthropic": "^4.0.107",
+    "@ai-sdk/openai": "^4.0.122",
+    "@copilotkit/react-core": "^1.90.2",
+    "@copilotkit/runtime": "^1.90.2",
+    "@copilotkit/sqlite-runner": "1.90.2",
+    "@huggingface/transformers": "^4.3.2",
+    "@mastra/core": "^1.86.0",
+    "@mastra/libsql": "^1.32.0",
+    "@mastra/memory": "^1.41.3",
+    "@openrouter/ai-sdk-provider": "^3.1.0",
+    "aws4fetch": "^1.0.20",
+    "better-sqlite3": "^13.2.0",
+    "esbuild": "^0.28.2",
+    "exceljs": "^4.4.0",
+    "next": "^16.4.6",
+    "papaparse": "^5.7.1",
+    "pdfkit": "^0.21.0",
+    "quickjs-emscripten": "^0.32.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "recharts": "^3.11.1",
+    "typescript5": "npm:typescript@^5.9.3",
+    "unpdf": "^2.2.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "^26.6.6",
+    "@types/papaparse": "^5.5.2",
+    "@types/pdfkit": "^0.17.7",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  },
+  "engines": {
+    "node": "22.x"
+  },
+  "description": "Cogito: the reference implementation of The Airlock Pattern"
+}

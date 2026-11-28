@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use or refer to the Airlock Pattern, please cite it as below."
+title: "The Airlock Pattern"
+version: "v0.1-draft"
+date-released: "2026-11-28"
+type: software
+authors:
+  - given-names: "Kamalakannan"
+    family-names: "J"
+    affiliation: "Citruz AI"
+    email: "kamal@citruz.in"
+    orcid: "https://orcid.org/0009-0001-0136-8531"
+license: Apache-2.0
+repository-code: "https://github.com/CitruzAI/cogito"
+abstract: >-
+  A framework-agnostic architecture for running small, open-weight language models as reliable, auditable
+  data agents: a calibrated intake gate, a typed zero-I/O code-execution chamber with recorded capability
+  bridges, and a calibrated exit gate that verifies every answer before it is shown, with replayable traces.
+keywords:
+  - AI agents
+  - code execution
+  - sandboxing
+  - verification
+  - small language models
