@@ -9,7 +9,7 @@ import { createTool } from "@mastra/core/tools";
 import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import { z } from "zod";
 import { runCodeTool, MAX_STEPS } from "../../lib/agent";
-import { getModel } from "../../lib/model";
+import { getModel, maxOutputTokensFromEnv } from "../../lib/model";
 import { dbQuery, dbSchema, withDatabase } from "../../lib/bindings";
 import { metered, totals, withCollector, type CallCost } from "../../lib/metrics/turn";
 import { currentTurnBudget, withTurnBudget } from "../../lib/turn-budget";
@@ -102,7 +102,7 @@ const schemaTool = createTool({
 function plainModel(id: string) {
   // Same provider settings as the app's main model, without fallbacks, so a baseline is never silently another model.
   const effort = (process.env.LLM_REASONING_EFFORT || "medium") as "medium";
-  return metered(createOpenRouter({ apiKey: process.env.OPENROUTER_API_KEY, baseURL: process.env.OPENROUTER_BASE_URL || undefined })(id, { reasoning: { effort }, usage: { include: true } }), "Plain LLM");
+  return metered(createOpenRouter({ apiKey: process.env.OPENROUTER_API_KEY, baseURL: process.env.OPENROUTER_BASE_URL || undefined })(id, { reasoning: { effort }, usage: { include: true }, ...maxOutputTokensFromEnv() }), "Plain LLM");
 }
 
 export const PLAIN_MODEL = () => process.env.LLM_MODEL || "thinkingmachines/inkling-2-mini";

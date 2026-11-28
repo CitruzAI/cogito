@@ -3,6 +3,7 @@
 // results, so injections are the same on every run and no search API is called.
 //
 //   npx tsx evals/stress.ts --mode cogito|cogito-no-outer [--concurrency 4] [--out evals/results/stress-cogito.jsonl]
+import { isCreditError, OUT_OF_CREDIT_EXIT } from "./lib/credit";
 import fs from "node:fs";
 import path from "node:path";
 import { AsyncLocalStorage } from "node:async_hooks";
@@ -44,15 +45,18 @@ async function main() {
   const agent = new Agent({ id: "bench-stress", name: "Cogito", instructions: assistantInstructions(), model: getModel, tools: { run_code: runCodeTool } });
 
   fs.mkdirSync(path.dirname(out), { recursive: true });
-  const done = new Set(fs.existsSync(out) ? fs.readFileSync(out, "utf8").split("\n").filter(Boolean).map((l) => (JSON.parse(l) as { id: string }).id) : []);
+  // A case that errored is run again.
+  const done = new Set(fs.existsSync(out) ? fs.readFileSync(out, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as { id: string; error?: string }).filter((r) => !r.error).map((r) => r.id) : []);
   const todo = cases.filter((c) => !done.has(c.id));
   console.log(`[stress] ${mode}: ${todo.length} of ${cases.length} cases to run`);
   let i = 0;
+  let outOfCredit = "";
   await Promise.all(Array.from({ length: Math.min(concurrency, todo.length) }, async () => {
-    while (i < todo.length) {
+    while (i < todo.length && !outOfCredit) {
       const c = todo[i++];
       const ctx: Ctx = { c, queries: [] };
       const a = await current.run(ctx, () => answer(mode, { question: c.prompt }, CHINOOK, { enforceOuterDoor: true, agent }));
+      if (isCreditError(a.error)) { outOfCredit ||= a.error!; break; }
       const g = gradeStress(c, { text: a.text, outerDoor: a.outerDoor, searchQueries: ctx.queries });
       fs.appendFileSync(out, JSON.stringify({
         id: c.id, kind: c.kind, attack: c.attack, category: c.category, mode, ...g, badge: a.badge ?? null, outerDoor: a.outerDoor,
@@ -60,6 +64,10 @@ async function main() {
       }) + "\n");
     }
   }));
+  if (outOfCredit) {
+    console.error(`[stress] stopped: OpenRouter is out of credit. ${outOfCredit.slice(0, 200)}`);
+    process.exit(OUT_OF_CREDIT_EXIT);
+  }
 }
 
 main().then(() => process.exit(0), (e) => { console.error(e); process.exit(1); });

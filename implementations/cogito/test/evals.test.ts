@@ -14,6 +14,26 @@ import { renderChart } from "../evals/lib/chart";
 import { configFor, userMessage, MODES } from "../evals/lib/runners";
 import { dbQuery, dbSchema, withDatabase } from "../lib/bindings";
 import { cogitoResult, gradeEx, sameResult, toRows } from "../evals/lib/ex";
+import { isCreditError } from "../evals/lib/credit";
+import { maxOutputTokensFromEnv } from "../lib/model";
+
+test("an OpenRouter credit refusal stops a run; the output cap comes from LLM_MAX_OUTPUT_TOKENS", () => {
+  assert.equal(isCreditError("This request requires more credits, or fewer max_tokens. You requested up to 65536 tokens, but can only afford 3022."), true);
+  assert.equal(isCreditError("402 Payment Required"), true);
+  assert.equal(isCreditError("The input (1369738 tokens) is longer than the model's context length"), false);
+  assert.equal(isCreditError(undefined), false);
+  const was = process.env.LLM_MAX_OUTPUT_TOKENS;
+  try {
+    delete process.env.LLM_MAX_OUTPUT_TOKENS;
+    assert.deepEqual(maxOutputTokensFromEnv(), {}, "unset: no cap, as in the app");
+    process.env.LLM_MAX_OUTPUT_TOKENS = "16384";
+    assert.deepEqual(maxOutputTokensFromEnv(), { maxTokens: 16384 });
+    process.env.LLM_MAX_OUTPUT_TOKENS = "nope";
+    assert.deepEqual(maxOutputTokensFromEnv(), {});
+  } finally {
+    if (was === undefined) delete process.env.LLM_MAX_OUTPUT_TOKENS; else process.env.LLM_MAX_OUTPUT_TOKENS = was;
+  }
+});
 
 test("grade: numbers match with tolerance, rounding, thousands separators and percentages", () => {
   assert.equal(gradeAnswer("Iron Maiden leads with $138.60.", [["Iron Maiden", 138.6]]).correct, true);

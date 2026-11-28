@@ -21,6 +21,12 @@ type Provider = keyof typeof DEFAULTS;
 const EFFORTS = ["xhigh", "high", "medium", "low", "minimal", "none"] as const;
 type Effort = (typeof EFFORTS)[number];
 
+/** LLM_MAX_OUTPUT_TOKENS caps each call's output. Unset, OpenRouter reserves the model's maximum, which a low balance can't cover. */
+export function maxOutputTokensFromEnv(): { maxTokens?: number } {
+  const n = Number(process.env.LLM_MAX_OUTPUT_TOKENS);
+  return Number.isFinite(n) && n > 0 ? { maxTokens: Math.floor(n) } : {};
+}
+
 let logged = "";
 function logModelOnce(provider: string, id: string) {
   const key = `${provider}/${id}`;
@@ -48,6 +54,7 @@ export function getModel() {
       const model = metered(createOpenRouter({ apiKey: process.env.OPENROUTER_API_KEY, baseURL: process.env.OPENROUTER_BASE_URL || undefined })(id, {
         reasoning: { effort },
         usage: { include: true },
+        ...maxOutputTokensFromEnv(),
         ...(fallbacks.length ? { models: [id, ...fallbacks] } : {}),
       }));
       // Turns with images skip the text-only fallbacks, and fall back to them without the images (lib/files/images.ts).

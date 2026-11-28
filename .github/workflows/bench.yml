@@ -33,6 +33,8 @@ env:
   AIRLOCK_INNER_DOOR_DAILY_USD: "60"
   VALIDATION_DAILY_USD: "60"
   PARALLEL_DAILY_SEARCHES: "100000"
+  # Without a cap OpenRouter reserves each model's maximum output (65,536 tokens) per call against the balance.
+  LLM_MAX_OUTPUT_TOKENS: "16384"
   BIRD_DIR: ${{ github.workspace }}/implementations/cogito/evals/.data/bird
 
 jobs:
@@ -42,7 +44,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     outputs:
-      under_budget: ${{ steps.estimate.outputs.under_budget }}
+      under_budget: ${{ steps.estimate.outputs.under_budget == 'true' && steps.credit.outputs.enough == 'true' }}
       stage: ${{ steps.cfg.outputs.stage }}
       frontier: ${{ steps.cfg.outputs.frontier }}
       grader: ${{ steps.cfg.outputs.grader }}
@@ -95,6 +97,26 @@ jobs:
           set -e
           echo "under_budget=$([ $code -eq 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
           [ $code -le 2 ]
+      - name: Check the OpenRouter credit covers the projection
+        id: credit
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: |
+          proj=$(jq -r '.totalUsd' evals/results/estimate.json)
+          auth="Authorization: Bearer $OPENROUTER_API_KEY"
+          key_left=$(curl -fsS -H "$auth" https://openrouter.ai/api/v1/key 2>/dev/null | jq -r '.data.limit_remaining // empty' 2>/dev/null || true)
+          acct_left=$(curl -fsS -H "$auth" https://openrouter.ai/api/v1/credits 2>/dev/null | jq -r 'if .data.total_credits != null then (.data.total_credits - .data.total_usage) else empty end' 2>/dev/null || true)
+          left=$(printf '%s\n' $key_left $acct_left | sort -g | head -1)
+          if [ -z "$left" ]; then
+            echo "::warning::Couldn't read the OpenRouter credit left; going on with the projection alone."
+            echo "enough=true" >> "$GITHUB_OUTPUT"
+          elif awk -v l="$left" -v p="$proj" 'BEGIN { exit !(l >= p) }'; then
+            echo "[credit] \$$left left, projected \$$proj"
+            echo "enough=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::OpenRouter has \$$left left, less than the projected \$$proj. Add credit (or raise the key's limit) and start the run again."
+            echo "enough=false" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: results-dry

@@ -4,6 +4,7 @@
 //   npx tsx evals/bird.ts --make-slice      writes evals/data/slice.json and evals/data/dry.json from questions.json
 //
 // Results are appended as JSON lines and the run resumes: a (question, repeat) already in the output is skipped.
+import { isCreditError, OUT_OF_CREDIT_EXIT } from "./lib/credit";
 import fs from "node:fs";
 import path from "node:path";
 import { answer, graderFromEnv, MODES, isCogito, type Mode } from "./lib/runners";
@@ -29,10 +30,12 @@ export function idsFor(set: string, questions: BirdQuestion[]): number[] {
   return (JSON.parse(fs.readFileSync(file, "utf8")) as { ids: number[] }).ids;
 }
 
+let outOfCredit = "";
+
 async function pool<T>(items: T[], n: number, fn: (t: T) => Promise<void>) {
   let i = 0;
   await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => {
-    while (i < items.length) await fn(items[i++]);
+    while (i < items.length && !outOfCredit) await fn(items[i++]);
   }));
 }
 
@@ -75,6 +78,7 @@ async function main() {
   await pool(jobs, concurrency, async ({ q, repeat: k }) => {
     const gold = goldRows(q);
     const a = await answer(mode, { question: q.question, evidence: q.evidence }, dbPathFor(q.db_id));
+    if (isCreditError(a.error)) { outOfCredit ||= a.error!; return; }
     const g = gradeAnswer(a.text, gold);
     // EX grades the result data the system executed (evals/lib/ex.ts); the value grade is kept as a second column.
     const ex = gradeEx(a.result, gold);
@@ -89,6 +93,10 @@ async function main() {
     n++;
     if (n % 10 === 0 || n === jobs.length) console.log(`[bird] ${mode} ${n}/${jobs.length} · $${spent.toFixed(4)}`);
   });
+  if (outOfCredit) {
+    console.error(`[bird] stopped: OpenRouter is out of credit after ${n} answers. ${outOfCredit.slice(0, 200)}`);
+    process.exit(OUT_OF_CREDIT_EXIT);
+  }
 }
 
 if (process.argv[1] && path.basename(process.argv[1]).startsWith("bird")) {
