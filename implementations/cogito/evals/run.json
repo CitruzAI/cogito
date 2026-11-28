@@ -1,5 +1,5 @@
 {
-  "run": 1,
+  "run": 2,
   "stage": "full",
   "budget_usd": 25,
   "frontier_model": "google/gemini-3.8-flash"

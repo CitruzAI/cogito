@@ -122,7 +122,9 @@ jobs:
           key: bird-minidev-sqlite-v1
           fail-on-cache-miss: true
       - uses: actions/download-artifact@v4
-        with: { name: results-dry, path: ${{ runner.temp }}/dry }
+        with:
+          name: results-dry
+          path: ${{ runner.temp }}/dry
       - run: cp ${{ runner.temp }}/dry/data/slice.json ${{ runner.temp }}/dry/data/dry.json evals/data/
       - name: ${{ matrix.task.name }}
         env:
@@ -143,10 +145,14 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-        with: { ref: "${{ github.ref_name }}" }
+        with:
+          ref: ${{ github.ref_name }}
       - uses: ./.github/actions/setup
       - uses: actions/download-artifact@v4
-        with: { pattern: "results-*", path: "${{ runner.temp }}/results", merge-multiple: true }
+        with:
+          pattern: results-*
+          path: ${{ runner.temp }}/results
+          merge-multiple: true
       - run: |
           mkdir -p evals/results
           cp ${{ runner.temp }}/results/results/*.jsonl ${{ runner.temp }}/results/results/estimate.json evals/results/ 2>/dev/null || true
