@@ -44,7 +44,8 @@ export function getModel() {
       // Fallback models are tried by OpenRouter if the primary errors (e.g. upstream "provider_unavailable").
       const fallbacks = (process.env.LLM_FALLBACK_MODELS ?? "z-ai/glm-5.3,deepseek/deepseek-v4.1-flash").split(",").map((m) => m.trim()).filter(Boolean);
       // usage.include: OpenRouter reports each call's cost (whichever model answered), shown next to Copy (lib/metrics/turn.ts).
-      const model = metered(createOpenRouter({ apiKey: process.env.OPENROUTER_API_KEY })(id, {
+      // OPENROUTER_BASE_URL points at a local stand-in (evals/mock-llm.mjs) for offline smoke tests; unset in production.
+      const model = metered(createOpenRouter({ apiKey: process.env.OPENROUTER_API_KEY, baseURL: process.env.OPENROUTER_BASE_URL || undefined })(id, {
         reasoning: { effort },
         usage: { include: true },
         ...(fallbacks.length ? { models: [id, ...fallbacks] } : {}),

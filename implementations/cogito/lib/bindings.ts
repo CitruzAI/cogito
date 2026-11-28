@@ -1,5 +1,6 @@
 // Host-side bindings exposed to sandboxed code. The sandbox reaches the outside
 // world ONLY through these functions.
+import { AsyncLocalStorage } from "node:async_hooks";
 import Database from "better-sqlite3";
 import path from "node:path";
 import { z } from "zod";
@@ -9,10 +10,20 @@ import { FILES_TYPES } from "./files/binding";
 const DB_PATH = process.env.DB_PATH ?? path.join(process.cwd(), "data", "chinook.sqlite");
 const MAX_ROWS = 500;
 
-let db: Database.Database | undefined;
+// The app always reads DB_PATH. The eval harness (evals/) runs each benchmark question against its own database
+// with withDatabase(), so concurrent questions on different databases don't share a connection.
+const dbScope = new AsyncLocalStorage<string>();
+const conns = new Map<string, Database.Database>();
 function conn() {
-  db ??= new Database(DB_PATH, { readonly: true, fileMustExist: true });
-  return db;
+  const file = dbScope.getStore() ?? DB_PATH;
+  let c = conns.get(file);
+  if (!c) conns.set(file, (c = new Database(file, { readonly: true, fileMustExist: true })));
+  return c;
+}
+
+/** Runs `fn` with db.query and db.schema reading the SQLite file at `file` (read-only) instead of DB_PATH. */
+export function withDatabase<T>(file: string, fn: () => T): T {
+  return dbScope.run(file, fn);
 }
 
 export function dbQuery(sql: string, params: unknown[] = []) {
