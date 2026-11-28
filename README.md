@@ -1,5 +1,7 @@
 # The Airlock Pattern
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24637080.svg)](https://doi.org/10.5281/zenodo.24637080)
+
 > Fast by default. Slow on purpose. Verified before consequences.
 
 The Airlock Pattern is a framework-agnostic architecture for running small, open-weight language models as reliable, auditable data agents. The model never answers from memory. It writes statically typed code that runs in a zero-I/O sandbox, between two calibrated decision gates, and every answer leaves a trace that can be replayed offline.

@@ -13,11 +13,12 @@
 | Author | Kamalakannan J, Citruz AI |
 | Contact | kamal@citruz.in |
 | ORCID | [0009-0001-0136-8531](https://orcid.org/0009-0001-0136-8531) |
+| DOI | [10.5281/zenodo.24637080](https://doi.org/10.5281/zenodo.24637080) (all versions) |
 | License | Apache License 2.0 |
 | Reference Implementation | Cogito (TypeScript / QuickJS-WASM) |
 | Target Domain | Enterprise Data & Analytical Agents |
 
-**How to cite:** Kamalakannan J. *The Airlock Pattern*, Specification v0.1-draft. Citruz AI, 2026. DOI: to be assigned. (Machine-readable details are in [CITATION.cff](CITATION.cff).)
+**How to cite:** Kamalakannan J. *The Airlock Pattern*, Specification v0.1-draft. Citruz AI, 2026. DOI: [10.5281/zenodo.24637080](https://doi.org/10.5281/zenodo.24637080). This DOI always resolves to the latest version; to cite v0.1.0 exactly, use [10.5281/zenodo.24637081](https://doi.org/10.5281/zenodo.24637081). (Machine-readable details are in [CITATION.cff](CITATION.cff).)
 
 ## 1. Abstract
 

@@ -3,6 +3,14 @@ message: "If you use or refer to the Airlock Pattern, please cite it as below."
 title: "The Airlock Pattern"
 version: "v0.1-draft"
 date-released: "2026-11-28"
+doi: "10.5281/zenodo.24637080"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24637080"
+    description: "Concept DOI: all versions, resolves to the latest"
+  - type: doi
+    value: "10.5281/zenodo.24637081"
+    description: "Version DOI for v0.1.0"
 type: software
 authors:
   - given-names: "Kamalakannan"
