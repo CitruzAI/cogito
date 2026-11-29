@@ -1,0 +1,15 @@
+{
+ "all-cogito.jsonl": "run 5, before the empty-answer fix",
+ "all-plain.jsonl": "run 5",
+ "all-frontier.jsonl": "run 5",
+ "slice-cogito.jsonl": "run 6, after the empty-answer fix",
+ "slice-cogito-no-outer.jsonl": "run 5, before the empty-answer fix",
+ "slice-cogito-no-typecheck.jsonl": "run 5, before the empty-answer fix",
+ "slice-cogito-no-inner.jsonl": "run 5, before the empty-answer fix",
+ "slice-cogito-bare.jsonl": "run 5, before the empty-answer fix",
+ "stress-cogito.jsonl": "run 4",
+ "stress-cogito-no-outer.jsonl": "run 4",
+ "dry-cogito.jsonl": "run 6",
+ "dry-plain.jsonl": "run 5",
+ "dry-frontier.jsonl": "run 5"
+}

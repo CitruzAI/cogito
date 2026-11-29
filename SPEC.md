@@ -104,7 +104,7 @@ sequenceDiagram
             ID->>M: exact mismatches
             M->>ID: corrected draft
         end
-        ID-->>U: verified answer, or raw data (fail closed), with a badge
+        ID-->>U: answer with its badge, or raw data (fail closed)
     end
 ```
 
@@ -115,7 +115,7 @@ This section is informative, not normative. The Airlock is compared here with di
 1. **Intermediate data stays out of the context window.** In a direct tool-calling loop, every intermediate payload (500 database rows, a 20-page API response) goes back into the model's context. That costs tokens and latency and invites copy errors. Inside the Sealed Chamber, code filters, joins and aggregates in QuickJS-WASM, and only the value the code returns reaches the model.
 2. **Real control flow and deterministic math.** Loops, conditionals, pagination and aggregation run as one pass of real code instead of many model round-trips. Sums, averages and percentages are computed by code, not generated token by token.
 3. **Sensitive fields can be kept out of the prompt.** Raw rows are processed inside the chamber, so PII or raw ledger fields can be aggregated without entering the generating model's context. This holds only if the code's return value and logs exclude those fields, and if every other consumer of bridge payloads is accounted for. In the reference implementation, the generating model sees only the code's return value and logs (and, on an Inner Door retry, the chamber stdout), but the Inner Door's decision model also receives the recorded bridge payloads, and Airlock Traces store them on disk. A deployment handling PII **SHOULD** restrict Inner Door evidence to chamber stdout and protect trace storage.
-4. **Hypothesis: small models survive multi-step tasks.** Multi-turn JSON tool-calling loops tend to degrade on 3B to 4B models, which lose track of state and invent schema keys. The Airlock bets that one compiler-checked script against a typed ontology replaces a long tool loop. This is the hypothesis that the benchmark harness (ablations and `pass^3` consistency) tests; it is not yet a measured result.
+4. **Small models on multi-step tasks: measured, and not supported so far.** Multi-turn JSON tool-calling loops tend to degrade on 3B to 4B models, which lose track of state and invent schema keys. The Airlock bets that one compiler-checked script against a typed ontology holds up better than a long tool loop. The first measurement does not bear this out. On BIRD mini-dev (500 SQLite questions, exact-match execution accuracy), the reference implementation on Inkling 2 Mini scored 31.4%, against 50.6% for the same model with plain tool calling and 57.0% for Gemini 3.8 Flash with plain tool calling. On a fixed 100-question slice, in the latest ablation run, switching off any one Airlock layer changed exact-match accuracy by no more than run-to-run noise. These are first results on one benchmark, from a run made before a fix that makes every agent run end with a written answer; the raw results are in the reference implementation's `evals/results/`.
 
 **Where plain tool calling still wins:** single-step lookups where the model needs to read a small text payload directly (for example, "fetch this one support ticket and summarize it"). The Airlock is built for multi-step, data-heavy or high-consequence queries, not every trivial lookup.
 
@@ -150,7 +150,7 @@ This section is informative, not normative. The Airlock is compared here with di
 - **Fail-Closed Semantics:** If the response still fails verification after retry, the system **MUST** fail closed—either returning the raw verified data table from the chamber with an explicit disclaimer, or refusing to answer. It **SHOULD NOT** emit unverified prose disguised as a confident answer.
 - **Provenance Badges:** Verification badges **MUST** distinguish between internal data and tainted sources: `Verified (Internal)`, `Verified (Web-Assisted)`, `Verified (Upload-Assisted)`, or `Unverified / Raw Data Only`. An answer that used both web and upload bridges is badged `Verified (Web-Assisted)`, because web content is the least trusted; the trace still records every call's provenance.
 
-**Figure 3. How provenance becomes a badge (informative).** Each bridge call carries one provenance tag; the badge of a verified answer is decided by the least trusted tag among all the calls of the request.
+**Figure 3. How provenance becomes a badge (informative).** Each bridge call carries one provenance tag; the badge of an answer that passes the Inner Door is decided by the least trusted tag among all the calls of the request.
 
 ```mermaid
 flowchart LR
@@ -279,8 +279,11 @@ The Airlock Pattern guarantees **execution faithfulness**, not **semantic omnipo
 
 ## 7. Benchmark Metric Definitions
 
-- **Verified Answer:** an answer that is both correct against the benchmark's ground truth (for BIRD, an execution match of the result set) and badged `Verified (Internal)`, `Verified (Web-Assisted)` or `Verified (Upload-Assisted)` by the Inner Door.
-- **Cost per Verified Answer:** total inference cost in USD for the whole run, counting every model call in all three Airlock stages (Outer Door, code generation and retries, Inner Door and its retry), divided by the number of Verified Answers. Answers that are wrong, unverified, rejected or failed closed add cost but not to the count. Grading cost (deterministic SQL execution) is excluded.
+- **Verified badge:** one of `Verified (Internal)`, `Verified (Web-Assisted)` or `Verified (Upload-Assisted)`, given by the Inner Door. An answer that carries one is *badged Verified*. The badge means the answer matched the code results and bridge payloads; it does not by itself mean the answer is correct.
+- **Badge coverage:** the share of answers that are badged Verified.
+- **Verified precision:** of the answers badged Verified, the share that are correct against the benchmark's ground truth (for BIRD, an execution match of the result set, unless a report names another grader).
+- **Correct Verified answer:** an answer that is both badged Verified and correct.
+- **Cost per correct Verified answer:** total inference cost in USD for the whole run, counting every model call in all three Airlock stages (Outer Door, code generation and retries, Inner Door and its retry), divided by the number of correct Verified answers. Answers that are wrong, not badged Verified, rejected or failed closed add cost but not to the count. Grading cost (deterministic SQL execution) is excluded.
 - **`pass^3` Consistency:** the share of questions answered correctly in all 3 of 3 independent runs.
 
 ## Appendix A. Implementation Patterns Across Ecosystems (informative)

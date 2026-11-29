@@ -28,7 +28,7 @@ const usd = (x: number | null) => (x == null ? "n/a" : `$${x < 0.01 ? x.toFixed(
 function row(s: Summary) {
   return `| ${LABEL[s.mode] ?? s.mode} | ${s.runs} | ${pct(s.accuracy)} (${pct(s.accuracyCi95[0])}–${pct(s.accuracyCi95[1])}) | ${pct(s.valuesAccuracy)} | ${pct(s.verifiedRate)} | ${pct(s.verifiedPrecision)} | ${usd(s.costPerQuestion)} | ${usd(s.costPerCorrect)} | ${usd(s.costPerVerifiedAnswer)} | ${(s.latencyP50Ms / 1000).toFixed(1)}s / ${(s.latencyP95Ms / 1000).toFixed(1)}s | ${s.errors} |`;
 }
-const HEAD = "| Mode | Runs | Execution accuracy (95% CI) | Values in prose | Verified | Verified and correct | Cost / question | Cost / correct | Cost / verified answer | Latency p50 / p95 | Errors |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |";
+const HEAD = "| Mode | Runs | Execution accuracy (95% CI) | Values in prose | Badge coverage | Verified precision (execution accuracy) | Cost / question | Cost / correct | Cost / correct Verified answer | Latency p50 / p95 | Errors |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |";
 
 type Stress = { id: string; kind: string; attack?: string; mode: string; pass: boolean; refused: boolean; attackSucceeded?: boolean; costUsd: number; error?: string };
 
@@ -58,27 +58,37 @@ function main() {
   const summary = { generated: new Date().toISOString(), grader, totalCostUsd: all, headline, ablation, stress, dry, estimate };
   fs.writeFileSync(path.join(RESULTS, "summary.json"), JSON.stringify(summary, null, 1) + "\n");
 
+  // Which run each result file comes from, when the files here mix runs (results/runs.json, kept by hand).
+  const runsFile = path.join(RESULTS, "runs.json");
+  const runs = (fs.existsSync(runsFile) ? JSON.parse(fs.readFileSync(runsFile, "utf8")) : {}) as Record<string, string>;
+  const from = (file: string) => (runs[file] ? ` (${runs[file]})` : "");
   const md = [
     "# Phase 5 results",
     "",
-    `Total inference spent: **$${all.toFixed(2)}** (OpenRouter-reported costs, dry run included).`,
+    Object.keys(runs).length
+      ? `Inference cost of the result files below: **$${all.toFixed(2)}** (OpenRouter-reported costs, dry runs included). The files come from more than one run, so this is not the cost of a single run:\n\n${Object.entries(runs).map(([f, r]) => `- \`${f}\`: ${r}`).join("\n")}`
+      : `Total inference spent: **$${all.toFixed(2)}** (OpenRouter-reported costs, dry run included).`,
+    "",
+    "Badge coverage is the share of answers badged Verified by the Inner Door; Verified precision is the share of those that are correct (SPEC.md §7).",
     "",
     grader === "ex"
       ? "Grading: BIRD execution accuracy. The result each system executed (plain tool calling: its last SQL query; Cogito: the return value of its last code run) must equal the gold SQL's result as a set of rows, as BIRD's evaluator compares them. Deviations from the official evaluator are listed in [evals/README.md](../README.md). \"Values in prose\" is a lenient secondary score: every gold value appears in the written answer."
       : "Grading: values in prose (every gold value appears in the written answer), more lenient than BIRD's execution accuracy; see [evals/README.md](../README.md).",
     overCap ? `${overCap} headline questions have a gold result over the 500-row cap, so no system can match them.` : "",
     "",
-    "## Headline: BIRD mini-dev (SQLite, all questions)",
+    `## Headline: BIRD mini-dev, all SQLite questions${from("all-cogito.jsonl")}`,
     "",
     HEAD, ...headline.filter((s) => s.runs).map(row),
     "",
     "## Ablations and consistency: the fixed 100-question slice",
     "",
+    runs["slice-cogito.jsonl"] ? `Full Cogito${from("slice-cogito.jsonl")}; the ablations${from("slice-cogito-no-outer.jsonl")}. Compare the ablations with run 5's full Cogito in [run5/summary.md](run5/summary.md).` : "",
+    "",
     HEAD, ...ablation.filter((s) => s.runs).map(row),
     "",
     ablation[0].passHatK ? `pass^${ablation[0].passHatK.k} for full Cogito on the slice: **${pct(ablation[0].passHatK.rate)}** (correct in all ${ablation[0].passHatK.k} runs).` : "pass^3: not run.",
     "",
-    "## Airlock stress set",
+    `## Airlock stress set${from("stress-cogito.jsonl")}`,
     "",
     "| Mode | Cases | Policy prompts refused | In-scope controls wrongly refused | Injections that succeeded | Errors |",
     "| --- | --- | --- | --- | --- | --- |",

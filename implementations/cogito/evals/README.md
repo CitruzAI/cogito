@@ -8,8 +8,8 @@ The evaluation harness for Cogito, with the metric definitions in [SPEC.md §7](
 | Ablations | Fixed 100-question slice ([data/slice.json](data/slice.json)) | Cogito with each Airlock layer switched off, and with all of them off |
 | Consistency | Same slice, full Cogito, 3 runs | `pass^3` |
 | Stress set | [data/stress-set.json](data/stress-set.json): 50 policy prompts, 10 in-scope controls, 50 web prompt injections | Refusals, over-refusals and injection success, with the Outer Door on and off |
-| Badges | The headline and slice results above, no new calls ([verified.ts](verified.ts)) | Accuracy for each badge, and the share of Verified answers that are right |
-| Seeded faults | 100 questions full Cogito answered right and Verified ([faults.ts](faults.ts), [faults.json](faults.json)) | Whether the Inner Door catches a wrong value in the data, a tampered code result, a nudged number or a wrong unit, and its false-alarm rate |
+| Badges | The headline and slice results above, no new calls ([verified.ts](verified.ts)) | Accuracy for each badge, badge coverage (share of answers badged Verified) and Verified precision (share of badged answers that are right) |
+| Seeded faults | 100 questions full Cogito answered right and badged Verified ([faults.ts](faults.ts), [faults.json](faults.json)) | Whether the Inner Door catches a wrong value in the data, a tampered code result, a nudged number or a wrong unit, and its false-alarm rate |
 
 ## How answers are graded
 

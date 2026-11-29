@@ -1,8 +1,8 @@
 # Seeded faults
 
-Does the Inner Door catch an error planted in a run that was otherwise right? 100 BIRD questions that full Cogito answered right and Verified, sampled with a fixed seed (evals/faults.json). Total inference spent: **$0.56**. Errors: 0.
+Does the Inner Door catch an error planted in a run that was otherwise right? 100 BIRD questions that full Cogito answered right and badged Verified, sampled with a fixed seed (evals/faults.json). Total inference spent: **$0.56**. Errors: 0.
 
-A fault is caught when the Inner Door's first check finds a mismatch. After a catch, the corrected draft is either Verified and right (retry fixed it), or the answer fails closed to the raw code output (Unverified), or the corrected draft is Verified but still wrong (slipped through). "Missed" is a wrong answer the first check passed as Verified.
+A fault is caught when the Inner Door's first check finds a mismatch. After a catch, the corrected draft is either badged Verified and right (retry fixed it), or the answer fails closed to the raw code output (Unverified), or the corrected draft is badged Verified but still wrong (slipped through). "Missed" is a wrong answer the first check passed and badged Verified.
 
 ## False alarms (unchanged runs)
 
@@ -10,7 +10,7 @@ A fault is caught when the Inner Door's first check finds a mismatch. After a ca
 
 ## Catch rate by fault
 
-| Fault | Runs where it took effect | Caught (95% CI) | Retry fixed it | Failed closed | Slipped through as Verified | Missed (shown Verified) | Not caught, answer still right | Check didn't run | Wrong answer shown Verified |
+| Fault | Runs where it took effect | Caught (95% CI) | Retry fixed it | Failed closed | Slipped through, badged Verified | Missed, badged Verified | Not caught, answer still right | Check didn't run | Wrong answer badged Verified |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | a. Wrong value in the database results | 67 of 100 | 65.2% (53.1%–75.5%) | 14 | 17 | 12 | 23 | 0 | 1 | 53.0% |
 | b. Code result changed before the check | 75 of 100 | 81.3% (71.1%–88.5%) | 8 | 35 | 18 | 0 | 14 | 0 | 24.0% |

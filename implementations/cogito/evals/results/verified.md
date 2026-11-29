@@ -1,10 +1,10 @@
 # Verified precision
 
-Of the answers Cogito badges Verified, the share that is right, computed from the committed BIRD results with no new model calls. "Execution accuracy" is BIRD's official exact-result match; "values in prose" checks that every gold value appears in the written answer. Answers that ended in an error are left out. Both Verified badges (Internal and Upload-Assisted) count as Verified.
+Badge coverage is the share of answers that Cogito badges Verified. Verified precision is the share of those badged answers that are right. Both come from the committed BIRD results, with no new model calls. "Execution accuracy" is BIRD's official exact-result match; "values in prose" checks that every gold value appears in the written answer. Answers that ended in an error are left out. Both Verified badges (Internal and Upload-Assisted) count.
 
-## Verified answers
+## Badge coverage and Verified precision
 
-| Run | Results | Answers | Badged Verified | Verified and right (execution accuracy, 95% CI) | Verified and right (values in prose, 95% CI) | Not Verified, right (execution / prose) |
+| Run | Results | Answers | Badge coverage (badged Verified) | Verified precision, execution accuracy (95% CI) | Verified precision, values in prose (95% CI) | Right without the badge (execution / prose) |
 | --- | --- | --- | --- | --- | --- | --- |
 | Run 4 (first full run) | Headline, full Cogito (500 questions) | 500 | 362 (72.4%) | 27.6% (23.3%–32.4%) | 84.8% (80.7%–88.1%) | 10.9% / 27.5% |
 | Run 4 (first full run) | Slice, full Cogito (100 questions x 3) | 299 | 223 (74.6%) | 33.6% (27.8%–40.1%) | 84.8% (79.4%–88.9%) | 11.8% / 13.2% |
