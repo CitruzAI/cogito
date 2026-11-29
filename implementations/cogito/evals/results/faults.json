@@ -1,0 +1,89 @@
+{
+ "questions": 100,
+ "costUsd": 0.4474866342500002,
+ "errors": 0,
+ "unchanged": {
+  "runs": 96,
+  "falseAlarms": 8,
+  "falseAlarmRate": 0.08333333333333333,
+  "falseAlarmCi": [
+   0.04283011146065737,
+   0.1559006781100226
+  ],
+  "endedUnverified": 3
+ },
+ "byFault": [
+  {
+   "fault": "data",
+   "runs": 100,
+   "applied": 100,
+   "effective": 75,
+   "fixed": 0,
+   "failedClosed": 1,
+   "slipped": 1,
+   "missed": 73,
+   "passedRight": 0,
+   "checkDidntRun": 0,
+   "catchRate": 0.02666666666666667,
+   "catchCi": [
+    0.00734353502360055,
+    0.09211664843284882
+   ],
+   "wrongShownVerified": 0.9866666666666667
+  },
+  {
+   "fault": "result",
+   "runs": 100,
+   "applied": 80,
+   "effective": 80,
+   "fixed": 12,
+   "failedClosed": 38,
+   "slipped": 13,
+   "missed": 0,
+   "passedRight": 16,
+   "checkDidntRun": 1,
+   "catchRate": 0.7974683544303798,
+   "catchCi": [
+    0.696037818373046,
+    0.8713099875602051
+   ],
+   "wrongShownVerified": 0.16455696202531644
+  },
+  {
+   "fault": "nudge",
+   "runs": 100,
+   "applied": 89,
+   "effective": 89,
+   "fixed": 61,
+   "failedClosed": 6,
+   "slipped": 9,
+   "missed": 13,
+   "passedRight": 0,
+   "checkDidntRun": 0,
+   "catchRate": 0.8539325842696629,
+   "catchCi": [
+    0.7659688971390856,
+    0.9126062243581742
+   ],
+   "wrongShownVerified": 0.24719101123595505
+  },
+  {
+   "fault": "unit",
+   "runs": 100,
+   "applied": 89,
+   "effective": 89,
+   "fixed": 53,
+   "failedClosed": 4,
+   "slipped": 0,
+   "missed": 32,
+   "passedRight": 0,
+   "checkDidntRun": 0,
+   "catchRate": 0.6404494382022472,
+   "catchCi": [
+    0.5368521850687317,
+    0.7324236567952603
+   ],
+   "wrongShownVerified": 0.3595505617977528
+  }
+ ]
+}
