@@ -27,11 +27,11 @@
 <text transform="translate(239,332) rotate(40)" fill="#374151">Plain tool calling, frontier model</text>
 <text x="239" y="314" text-anchor="middle" fill="#ffffff" font-size="10">$0.0341</text>
 <text x="186" y="46" text-anchor="middle" fill="#374151" font-weight="600">BIRD mini-dev, all questions</text>
-<rect x="366" y="230.73333333333335" width="46" height="89.26666666666667" fill="#2563eb" rx="3"/>
-<line x1="389" x2="389" y1="216.32727803054965" y2="244.10937053896816" stroke="#111" stroke-width="1.2"/>
-<text x="389" y="210.32727803054965" text-anchor="middle" fill="#111" font-weight="600">34%</text>
+<rect x="366" y="232.46666666666667" width="46" height="87.53333333333333" fill="#2563eb" rx="3"/>
+<line x1="389" x2="389" y1="218.1036485937287" y2="245.75583608513028" stroke="#111" stroke-width="1.2"/>
+<text x="389" y="212.1036485937287" text-anchor="middle" fill="#111" font-weight="600">34%</text>
 <text transform="translate(389,332) rotate(40)" fill="#374151">Cogito (full Airlock)</text>
-<text x="389" y="314" text-anchor="middle" fill="#ffffff" font-size="10">$0.0044</text>
+<text x="389" y="314" text-anchor="middle" fill="#ffffff" font-size="10">$0.0062</text>
 <rect x="426" y="234.2" width="46" height="85.8" fill="#64748b" rx="3"/>
 <line x1="449" x2="449" y1="208.9934168832496" y2="256.13624213587184" stroke="#111" stroke-width="1.2"/>
 <text x="449" y="202.9934168832496" text-anchor="middle" fill="#111" font-weight="600">33%</text>
