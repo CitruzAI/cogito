@@ -7,10 +7,11 @@ import { wilson } from "./lib/stats";
 
 const RESULTS = path.join(process.cwd(), "evals", "results");
 
-/** Each run's results folder. Run 4 is kept in run4/ for comparison; the latest run is the folder itself. */
-const RUNS = [
+/** Each run's results folder. Earlier runs are kept in run4/ and run5/; the latest run's files are in the folder itself. */
+const RUNS: { id: string; label: string; dir: string; files?: string[] }[] = [
   { id: "run4", label: "Run 4 (first full run)", dir: path.join(RESULTS, "run4") },
-  { id: "run5", label: "Run 5 (exact-columns rules)", dir: RESULTS },
+  { id: "run5", label: "Run 5 (exact-columns rules)", dir: path.join(RESULTS, "run5") },
+  { id: "run6", label: "Run 6 (last step writes the answer)", dir: RESULTS, files: ["slice-cogito.jsonl"] },
 ];
 
 /** Result files from modes that keep the Inner Door, so their answers carry a badge. */
@@ -80,6 +81,7 @@ if (process.argv[1]?.endsWith("verified.ts")) {
   const badgeMd: string[] = [];
   for (const run of RUNS) {
     for (const f of FILES) {
+      if (run.files && !run.files.includes(f.file)) continue;
       const rows = read(run.dir, f.file);
       if (!rows.length) continue;
       const s = verifiedStats(run.id, f.file, rows);

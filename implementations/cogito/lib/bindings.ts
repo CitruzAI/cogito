@@ -6,6 +6,7 @@ import path from "node:path";
 import { z } from "zod";
 import { MAX_RESULTS, MAX_SEARCHES_PER_TURN, webSearchAvailable } from "./websearch";
 import { FILES_TYPES } from "./files/binding";
+import { columnUnits } from "./units";
 
 const DB_PATH = process.env.DB_PATH ?? path.join(process.cwd(), "data", "chinook.sqlite");
 const MAX_ROWS = 500;
@@ -40,9 +41,13 @@ export function dbQuery(sql: string, params: unknown[] = []) {
   const fault = faultScope.getStore();
   const read = stmt.all(...(params as never[])) as Record<string, unknown>[];
   const rows = fault ? fault(read) : read;
-  return rows.length > MAX_ROWS
-    ? { rows: rows.slice(0, MAX_ROWS), truncated: true, totalRows: rows.length }
-    : { rows, truncated: false, totalRows: rows.length };
+  // Units declared in the ontology for the columns this query returns as they are (lib/units.ts).
+  const units = columnUnits(dbScope.getStore() ?? DB_PATH, stmt.columns());
+  return {
+    ...(rows.length > MAX_ROWS ? { rows: rows.slice(0, MAX_ROWS), truncated: true } : { rows, truncated: false }),
+    totalRows: rows.length,
+    ...(units ? { units } : {}),
+  };
 }
 
 export function dbSchema() {
@@ -223,9 +228,14 @@ export function parsePdf(spec: unknown): PdfSpec {
 // Type declarations shown to the model (kept next to the implementation so they stay in sync).
 export const BINDING_TYPES = `
 type Row = Record<string, string | number | null>;
+/** What a number is measured in. Money goes in currency (ISO code); unit is a word such as "ratio", "percent" or "ms". */
+type UnitMeta = { unit?: string; currency?: string; scale?: "one" | "thousand" | "million" | "billion"; period?: "day" | "week" | "month" | "quarter" | "year" };
+type Measure = UnitMeta & { value: number; $measure: true };
+/** Tag a computed number with its unit, currency, scale or period, e.g. measure(total, { currency: "USD", period: "month" }). The answer check reads it. */
+declare function measure(value: number, meta: UnitMeta): Measure;
 declare const db: {
-  /** Run a read-only SQL SELECT against the SQLite database (Chinook music store). Max ${MAX_ROWS} rows. */
-  query(sql: string, params?: (string | number | null)[]): { rows: Row[]; truncated: boolean; totalRows: number };
+  /** Run a read-only SQL SELECT against the SQLite database (Chinook music store). Max ${MAX_ROWS} rows. units: the declared unit of each column returned as is. */
+  query(sql: string, params?: (string | number | null)[]): { rows: Row[]; truncated: boolean; totalRows: number; units?: Record<string, UnitMeta> };
   /** List tables and columns. */
   schema(): { table: string; columns: { name: string; type: string; pk: boolean }[] }[];
 };

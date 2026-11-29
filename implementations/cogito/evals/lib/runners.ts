@@ -73,7 +73,7 @@ const RESULT_RULES = `
 - Values exactly as the database gives them: don't round, format or convert them (do that only in your written answer).
 - Explore and check first, then make that call last, so nothing runs after it.`;
 export const COGITO_RESULT = `
-The value returned by your last successful run_code call is graded as your result, so its return value must be exactly the requested data. Return rows as arrays in the asked column order (for example \`return rows.map((r) => [r.name])\`, or \`return [[ratio]]\` for a single value). Compute the requested values in SQL where you can, as the database would.${RESULT_RULES}`;
+The value returned by your last successful run_code call is graded as your result, so its return value must be exactly the requested data. Return rows as arrays in the asked column order (for example \`return rows.map((r) => [r.name])\`, or \`return [[ratio]]\` for a single value). Compute the requested values in SQL where you can, as the database would. When a value has a unit, currency, scale or period (a ratio, a percentage, money, a monthly total), return it as measure(value, { unit, currency, scale, period }) so the answer check can read it; it is graded as the plain value.${RESULT_RULES}`;
 export const PLAIN_RESULT = `
 The rows returned by your last sql_query call are graded as your result, so make that last query the single SELECT that returns exactly the requested data.${RESULT_RULES}`;
 export const graderFromEnv = (): "values" | "ex" => (process.env.BENCH_GRADER === "values" ? "values" : "ex");

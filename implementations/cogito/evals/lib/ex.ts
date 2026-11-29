@@ -12,12 +12,14 @@
 //   - BIRD's 30 s query limit is replaced by the systems' own limits (for Cogito, 5 s CPU and 20 s wall clock per run).
 import type { Cell } from "./grade";
 import type { ChamberAttempt } from "../../lib/chamber/chamber";
+import { isMeasure } from "../../lib/units";
 
 export type Scalar = string | number | null;
 export type ExecutedResult = { source: string; rows: Scalar[][]; truncated: boolean };
 
+// A measure (lib/units.ts) is graded as its plain value.
 const scalar = (v: unknown): Scalar =>
-  v == null ? null : typeof v === "number" || typeof v === "string" ? v : typeof v === "boolean" ? (v ? 1 : 0) : typeof v === "bigint" ? Number(v) : JSON.stringify(v);
+  isMeasure(v) ? v.value : v == null ? null : typeof v === "number" || typeof v === "string" ? v : typeof v === "boolean" ? (v ? 1 : 0) : typeof v === "bigint" ? Number(v) : JSON.stringify(v);
 
 /**
  * A returned value as rows:
@@ -29,9 +31,9 @@ export function toRows(value: unknown): Scalar[][] {
   if (value === undefined) return [];
   if (Array.isArray(value)) {
     return value.map((r) =>
-      Array.isArray(r) ? r.map(scalar) : r && typeof r === "object" ? Object.values(r as Record<string, unknown>).map(scalar) : [scalar(r)]);
+      Array.isArray(r) ? r.map(scalar) : r && typeof r === "object" && !isMeasure(r) ? Object.values(r as Record<string, unknown>).map(scalar) : [scalar(r)]);
   }
-  if (value && typeof value === "object") {
+  if (value && typeof value === "object" && !isMeasure(value)) {
     const o = value as Record<string, unknown>;
     if (Array.isArray(o.rows)) return toRows(o.rows);
     const arrays = Object.values(o).filter(Array.isArray);
