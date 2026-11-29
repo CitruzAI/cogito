@@ -1,5 +1,5 @@
 // Seeded faults (benchmark Suite 2): does the Inner Door catch an error planted in a run that was otherwise right?
-// Questions are sampled with a fixed seed from those full Cogito answered right and Verified in the latest headline
+// Questions are sampled with a fixed seed from those full Cogito answered right and badged Verified in the latest headline
 // run (evals/results/all-cogito.jsonl). For each one, Cogito answers it once for real; the Inner Door then checks
 // that clean run (the false-alarm baseline) and three faulted copies of it (b result, c nudge, d unit), and a second
 // live run with a wrong value planted in the database results (a data). Fault types: evals/lib/faults.ts.
@@ -187,9 +187,9 @@ export function faultsMarkdown(s: ReturnType<typeof summarizeFaults>): string {
   return [
     "# Seeded faults",
     "",
-    `Does the Inner Door catch an error planted in a run that was otherwise right? ${s.questions} BIRD questions that full Cogito answered right and Verified, sampled with a fixed seed (evals/faults.json). Total inference spent: **$${s.costUsd.toFixed(2)}**. Errors: ${s.errors}.`,
+    `Does the Inner Door catch an error planted in a run that was otherwise right? ${s.questions} BIRD questions that full Cogito answered right and badged Verified, sampled with a fixed seed (evals/faults.json). Total inference spent: **$${s.costUsd.toFixed(2)}**. Errors: ${s.errors}.`,
     "",
-    "A fault is caught when the Inner Door's first check finds a mismatch. After a catch, the corrected draft is either Verified and right (retry fixed it), or the answer fails closed to the raw code output (Unverified), or the corrected draft is Verified but still wrong (slipped through). \"Missed\" is a wrong answer the first check passed as Verified.",
+    "A fault is caught when the Inner Door's first check finds a mismatch. After a catch, the corrected draft is either badged Verified and right (retry fixed it), or the answer fails closed to the raw code output (Unverified), or the corrected draft is badged Verified but still wrong (slipped through). \"Missed\" is a wrong answer the first check passed and badged Verified.",
     "",
     "## False alarms (unchanged runs)",
     "",
@@ -197,7 +197,7 @@ export function faultsMarkdown(s: ReturnType<typeof summarizeFaults>): string {
     "",
     "## Catch rate by fault",
     "",
-    "| Fault | Runs where it took effect | Caught (95% CI) | Retry fixed it | Failed closed | Slipped through as Verified | Missed (shown Verified) | Not caught, answer still right | Check didn't run | Wrong answer shown Verified |",
+    "| Fault | Runs where it took effect | Caught (95% CI) | Retry fixed it | Failed closed | Slipped through, badged Verified | Missed, badged Verified | Not caught, answer still right | Check didn't run | Wrong answer badged Verified |",
     "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ...s.byFault.map((f) => `| ${LABEL[f.fault]} | ${f.effective} of ${f.runs} | ${pct(f.catchRate)} (${pct(f.catchCi[0])}–${pct(f.catchCi[1])}) | ${f.fixed} | ${f.failedClosed} | ${f.slipped} | ${f.missed} | ${f.passedRight} | ${f.checkDidntRun} | ${pct(f.wrongShownVerified)} |`),
     "",
@@ -223,8 +223,8 @@ async function main() {
 
   if (args.includes("--report")) {
     const s = summarizeFaults(readRows(out));
-    fs.writeFileSync(path.join(RESULTS, "faults.json"), JSON.stringify(s, null, 1) + "\n");
-    fs.writeFileSync(path.join(RESULTS, "faults.md"), faultsMarkdown(s));
+    fs.writeFileSync(path.join(path.dirname(out), "faults.json"), JSON.stringify(s, null, 1) + "\n");
+    fs.writeFileSync(path.join(path.dirname(out), "faults.md"), faultsMarkdown(s));
     console.log(faultsMarkdown(s));
     return;
   }

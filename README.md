@@ -12,17 +12,26 @@ This started as an idea I wanted to test: can a small, cheap model be trusted wi
 
 ## Early results
 
-Cogito on Inkling 2 Mini, measured on BIRD mini-dev (500 SQLite questions), a 110-case stress set and 100 seeded faults (errors planted on purpose in runs that were otherwise right). The whole round cost about USD 32 on OpenRouter. These are first measurements on one benchmark, not settled claims.
+Cogito on Inkling 2 Mini, measured on BIRD mini-dev (500 SQLite questions), a 110-case stress set and 100 seeded faults (errors planted on purpose in runs that were otherwise right). The result files committed here cost about USD 26.65 on OpenRouter. These are first measurements on one benchmark, not settled claims.
+
+Two fixes went in partway through, so the numbers come from more than one run:
+
+- **BIRD, all 500 questions, and the ablations:** run 5, before the empty-answer fix. The 500-question run hasn't been repeated since the fix.
+- **Full Cogito on the fixed 100-question slice:** run 6, after the empty-answer fix (each question run 3 times).
+- **Stress set:** run 4.
+- **Seeded faults:** the second faults run, with the unit check.
+
+Three terms come up below. An answer is *badged Verified* when the Inner Door gives it one of the Verified badges. *Badge coverage* is the share of answers badged Verified. *Verified precision* is the share of badged answers that are right.
 
 What holds up:
 
-- **The badge tells good answers from bad ones.** About 81% of the answers shown with a Verified badge are right, against about 25% of the rest (graded on whether every gold value appears in the written answer).
+- **The badge tells good answers from bad ones, though less sharply than it first looked.** On the slice after the empty-answer fix, 77% of answers badged Verified were right, against 46% of the rest (graded on whether every gold value appears in the written answer). The 500-question run before the fix showed 81% against 25%, but that gap was flattered: 102 of its answers were empty, all wrong and none badged, so they dragged down the group without the badge. Leaving them out, the other 48 answers without the badge were right 77% of the time, about as often as the badged ones.
 - **Refusals are clean.** All 50 out-of-scope and disallowed prompts were refused, and none of the 10 in-scope look-alikes were.
 - **The exit check catches most planted errors.** It flagged 88% of answers with a wrong unit or period, 86% with a nudged number, and 81% of runs whose code result was tampered with before the check. On unchanged, correct answers it raised a false alarm 9% of the time.
 
 What doesn't, yet:
 
-- **Accuracy costs a lot.** On BIRD's own exact-match scoring, Cogito trails the same model with plain tool calling:
+- **Accuracy costs a lot.** On BIRD's own exact-match scoring, Cogito trails the same model with plain tool calling (run 5, all 500 questions):
 
   | System | Exact-match accuracy | Cost per question |
   | --- | --- | --- |
@@ -34,12 +43,12 @@ What doesn't, yet:
 - **Some wrong answers still get the badge.** After the correction step, 23% of answers with a nudged number still ended up wrong and badged Verified.
 - **Bad source data isn't caught, by design.** The exit check compares the answer with what the code read, not with the truth, so a value that's wrong in the database passes. The seeded-faults number for this case mostly measures how the fault is planted, not this limit, so it isn't quoted here ([details](implementations/cogito/evals/results/faults.md)).
 
-Two fixes went in after the first round, and both show up in the numbers:
+The two fixes:
 
-- **Every run now ends with an answer.** About 1 in 5 answers used to come back empty because the agent spent all its steps on code. The last step now has to write the answer. On the 100-question slice, empty answers went from 64 of 300 to none, and answers right in prose from 65% to 73%. Exact-match accuracy stayed where it was (34%), and the badge got a little less selective: 77% of Verified answers were right in prose, against 83% before on the same questions, because answers that used to be empty now often get the badge.
+- **Every run now ends with an answer.** Before, the agent sometimes spent all its steps on code and came back with nothing. The last step now has to write the answer. On the slice, empty answers went from 65 of 300 to none (64 runs out of steps and 1 hit the output limit), and answers right in prose went from 65% to 73%. Exact-match accuracy stayed where it was (34%). Badge coverage rose from 73% to 86%, and Verified precision fell from 83% to 77%, because answers that used to be empty now often get the badge.
 - **Units are checked without a model.** Numbers can carry their unit, currency, scale and period, declared in the ontology or tagged by the code, and the exit check compares them with the units the answer writes. Unit and period slips went from 64% caught to 88%, with no change in false alarms.
 
-The raw rows, the grading code and the full tables are in [`implementations/cogito/evals/`](implementations/cogito/evals/README.md): [BIRD and the stress set](implementations/cogito/evals/results/summary.md), [the badge breakdown](implementations/cogito/evals/results/verified.md) and [the seeded faults](implementations/cogito/evals/results/faults.md). What's still to measure, and where help would move things forward, is in the [evaluation roadmap](docs/eval-roadmap.md).
+The raw rows, the grading code and the full tables are in [`implementations/cogito/evals/`](implementations/cogito/evals/README.md): [BIRD and the stress set](implementations/cogito/evals/results/summary.md), [badge coverage and Verified precision](implementations/cogito/evals/results/verified.md) and [the seeded faults](implementations/cogito/evals/results/faults.md). What's still to measure, and where help would move things forward, is in the [evaluation roadmap](docs/eval-roadmap.md).
 
 ## How it works
 

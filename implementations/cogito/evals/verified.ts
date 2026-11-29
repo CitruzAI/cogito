@@ -71,11 +71,11 @@ if (process.argv[1]?.endsWith("verified.ts")) {
   const md = [
     "# Verified precision",
     "",
-    "Of the answers Cogito badges Verified, the share that is right, computed from the committed BIRD results with no new model calls. \"Execution accuracy\" is BIRD's official exact-result match; \"values in prose\" checks that every gold value appears in the written answer. Answers that ended in an error are left out. Both Verified badges (Internal and Upload-Assisted) count as Verified.",
+    "Badge coverage is the share of answers that Cogito badges Verified. Verified precision is the share of those badged answers that are right. Both come from the committed BIRD results, with no new model calls. \"Execution accuracy\" is BIRD's official exact-result match; \"values in prose\" checks that every gold value appears in the written answer. Answers that ended in an error are left out. Both Verified badges (Internal and Upload-Assisted) count.",
     "",
-    "## Verified answers",
+    "## Badge coverage and Verified precision",
     "",
-    "| Run | Results | Answers | Badged Verified | Verified and right (execution accuracy, 95% CI) | Verified and right (values in prose, 95% CI) | Not Verified, right (execution / prose) |",
+    "| Run | Results | Answers | Badge coverage (badged Verified) | Verified precision, execution accuracy (95% CI) | Verified precision, values in prose (95% CI) | Right without the badge (execution / prose) |",
     "| --- | --- | --- | --- | --- | --- | --- |",
   ];
   const badgeMd: string[] = [];

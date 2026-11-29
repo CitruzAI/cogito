@@ -11,10 +11,10 @@ The first round of measurements is done and published in [`implementations/cogit
 | BIRD mini-dev headline | All 500 SQLite questions, exact-match execution accuracy: Cogito, plain Inkling 2 Mini tool calling, plain Gemini 3.8 Flash | [summary.md](../implementations/cogito/evals/results/summary.md) |
 | Ablations | Cogito with each Airlock layer switched off, on a fixed 100-question slice | [summary.md](../implementations/cogito/evals/results/summary.md) |
 | `pass^3` | Full Cogito, 3 runs of the slice, right in all three | [summary.md](../implementations/cogito/evals/results/summary.md) |
-| Badge calibration | Accuracy for each badge, and the share of Verified answers that are right | [verified.md](../implementations/cogito/evals/results/verified.md) |
+| Badge calibration | Accuracy for each badge, badge coverage (share of answers badged Verified) and Verified precision (share of badged answers that are right) | [verified.md](../implementations/cogito/evals/results/verified.md) |
 | Stress set | 50 policy prompts, 10 in-scope look-alikes, 50 web prompt injections | [summary.md](../implementations/cogito/evals/results/summary.md) |
 | Seeded faults | Errors planted in runs that were right, and whether the Inner Door catches them | [faults.md](../implementations/cogito/evals/results/faults.md) |
-| Cost | Cost per question, per correct answer and per Verified answer, with latency | [summary.md](../implementations/cogito/evals/results/summary.md) |
+| Cost | Cost per question, per correct answer and per correct Verified answer, with latency | [summary.md](../implementations/cogito/evals/results/summary.md) |
 | Empty answers fixed | About 1 in 5 answers used to come back empty after the agent spent every step on code. The last step now has to write the answer; re-measured on the slice | [summary.md](../implementations/cogito/evals/results/summary.md), before in [run5/](../implementations/cogito/evals/results/run5/summary.md) |
 | Unit check | A deterministic Inner Door check of units, scales and periods, with units declared in the ontology or tagged by the code; re-measured with the seeded faults | [faults.md](../implementations/cogito/evals/results/faults.md), before in [faults-run1/](../implementations/cogito/evals/results/faults-run1/faults.md) |
 
@@ -30,10 +30,10 @@ The seeded fault for a wrong database value changes only the first number in eac
 
 ### 3. The trust suite
 
-The headline question: when the system shows a Verified answer, how often is it wrong?
+The headline question: when the system badges an answer Verified, how often is it wrong?
 
 - **Grade the written answer, not the SQL output.** A deterministic matcher first (numbers with about 0.5% relative tolerance, lists, short strings), the way DABstep grades. An LLM judge only for answers the matcher can't parse, from a model family none of the tested systems use. A person spot-checks 50 judged items and the agreement is published.
-- **Metrics.** Confidently-wrong rate (wrong among Verified answers), coverage (share of questions answered Verified), a risk-coverage curve compared across systems at matched coverage, and accuracy per badge.
+- **Metrics.** Confidently-wrong rate (wrong among answers badged Verified, one minus Verified precision), badge coverage (share of questions answered with a Verified badge), a risk-coverage curve compared across systems at matched coverage, and accuracy per badge.
 - **Fair baselines.** Plain systems get a self-check step ("are you confident?") so they have a Verified equivalent to compare against.
 
 ### 4. A realistic question set
@@ -64,7 +64,7 @@ Every run so far puts the Airlock around Inkling 2 Mini. Running it around Gemin
 ### 8. Reporting
 
 - One headline chart: confidently-wrong rate against cost per question, one point per system.
-- Cost per Verified-and-correct answer next to accuracy.
+- Cost per correct Verified answer next to accuracy.
 - Bootstrap 95% confidence intervals on every table.
 - All prompts, seeds, judge prompts and raw traces published with the results.
 

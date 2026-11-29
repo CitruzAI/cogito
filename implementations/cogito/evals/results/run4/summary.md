@@ -7,7 +7,7 @@ Grading: BIRD execution accuracy. The result each system executed (plain tool ca
 
 ## Headline: BIRD mini-dev (SQLite, all questions)
 
-| Mode | Runs | Execution accuracy (95% CI) | Values in prose | Verified | Verified and correct | Cost / question | Cost / correct | Cost / verified answer | Latency p50 / p95 | Errors |
+| Mode | Runs | Execution accuracy (95% CI) | Values in prose | Badge coverage | Verified precision (execution accuracy) | Cost / question | Cost / correct | Cost / correct Verified answer | Latency p50 / p95 | Errors |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Cogito (full Airlock) | 500 | 23.0% (19.5%–26.9%) | 69.0% | 72.4% | 27.6% | $0.00197 | $0.00859 | $0.00987 | 11.6s / 125.8s | 0 |
 | Plain tool calling, Inkling 2 Mini | 500 | 44.0% (39.7%–48.4%) | 66.0% | n/a | n/a | $0.00085 | $0.00193 | n/a | 8.0s / 49.1s | 0 |
@@ -15,7 +15,7 @@ Grading: BIRD execution accuracy. The result each system executed (plain tool ca
 
 ## Ablations and consistency: the fixed 100-question slice
 
-| Mode | Runs | Execution accuracy (95% CI) | Values in prose | Verified | Verified and correct | Cost / question | Cost / correct | Cost / verified answer | Latency p50 / p95 | Errors |
+| Mode | Runs | Execution accuracy (95% CI) | Values in prose | Badge coverage | Verified precision (execution accuracy) | Cost / question | Cost / correct | Cost / correct Verified answer | Latency p50 / p95 | Errors |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Cogito (full Airlock) | 300 | 28.0% (23.2%–33.3%) | 66.3% | 74.3% | 33.6% | $0.00173 | $0.00616 | $0.00690 | 11.6s / 98.9s | 1 |
 | Cogito without the Outer Door | 100 | 27.0% (19.3%–36.4%) | 66.0% | 70.0% | 30.0% | $0.00169 | $0.00626 | $0.00805 | 9.3s / 81.3s | 0 |
