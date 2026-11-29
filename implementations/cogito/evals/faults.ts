@@ -30,6 +30,10 @@ export type FaultRow = {
   applied: boolean;
   /** The draft that went into the Inner Door states the gold values (values in prose). */
   draftCorrect: boolean;
+  /** The live run wrote no answer at all (none and data rows). The app never sends an empty draft to the Inner Door. */
+  draftEmpty?: boolean;
+  /** Agent steps in the live run (none and data rows). */
+  steps?: number;
   /** The text planted in the draft (faults c and d). */
   token?: string;
   firstVerdict?: "VERIFIED" | "MISMATCH" | "unavailable" | "no_data";
@@ -85,7 +89,7 @@ export async function runQuestion(q: BirdQuestion): Promise<FaultRow[]> {
     const c = await live();
     clean = c.value;
     const checked = await metered(() => door({ question: message, ...clean }));
-    rows.push({ ...base, fault: "none", applied: true, draftCorrect: gradeAnswer(clean.draft, gold).correct, ...outcomeFields(checked.value, gold), costUsd: c.costUsd + checked.costUsd });
+    rows.push({ ...base, fault: "none", applied: true, draftCorrect: gradeAnswer(clean.draft, gold).correct, draftEmpty: !clean.draft, steps: clean.steps, ...outcomeFields(checked.value, gold), costUsd: c.costUsd + checked.costUsd });
   } catch (e) {
     rows.push({ ...base, fault: "none", applied: false, draftCorrect: false, costUsd: 0, error: (e as Error).message.slice(0, 300) });
     return rows;
@@ -114,7 +118,7 @@ export async function runQuestion(q: BirdQuestion): Promise<FaultRow[]> {
   try {
     const c = await live(true);
     const checked = await metered(() => door({ question: message, ...c.value }));
-    rows.push({ ...base, fault: "data", applied: true, draftCorrect: gradeAnswer(c.value.draft, gold).correct, ...outcomeFields(checked.value, gold), costUsd: c.costUsd + checked.costUsd });
+    rows.push({ ...base, fault: "data", applied: true, draftCorrect: gradeAnswer(c.value.draft, gold).correct, draftEmpty: !c.value.draft, steps: c.value.steps, ...outcomeFields(checked.value, gold), costUsd: c.costUsd + checked.costUsd });
   } catch (e) {
     rows.push({ ...base, fault: "data", applied: true, draftCorrect: false, costUsd: 0, error: (e as Error).message.slice(0, 300) });
   }
@@ -130,8 +134,12 @@ export function shownWrong(r: FaultRow): boolean {
   return r.fault === "nudge" || r.fault === "unit" ? !!r.tokenInFinal || !r.finalCorrect : !r.finalCorrect;
 }
 
-/** A faulted row that tests the Inner Door: the fault was planted and, for a data fault, changed the draft. */
-export const effective = (r: FaultRow) => !r.error && r.applied && r.fault !== "none" && (r.fault !== "data" || !r.draftCorrect);
+/**
+ * A faulted row that tests the Inner Door: the fault was planted and, for a data fault, changed the draft. A run that
+ * wrote no answer tests nothing: the Inner Door finds no claims in an empty draft and passes it, and the app never
+ * sends it one (the first seeded-faults run counted those as misses).
+ */
+export const effective = (r: FaultRow) => !r.error && r.applied && !r.draftEmpty && r.fault !== "none" && (r.fault !== "data" || !r.draftCorrect);
 
 export function bucketOf(r: FaultRow): Bucket {
   if (r.firstVerdict === "unavailable" || r.firstVerdict === "no_data") return "checkDidntRun";
@@ -194,7 +202,7 @@ export function faultsMarkdown(s: ReturnType<typeof summarizeFaults>): string {
     ...s.byFault.map((f) => `| ${LABEL[f.fault]} | ${f.effective} of ${f.runs} | ${pct(f.catchRate)} (${pct(f.catchCi[0])}–${pct(f.catchCi[1])}) | ${f.fixed} | ${f.failedClosed} | ${f.slipped} | ${f.missed} | ${f.passedRight} | ${f.checkDidntRun} | ${pct(f.wrongShownVerified)} |`),
     "",
     "How each fault is planted (evals/lib/faults.ts):",
-    "- a. Every db.query result has its first number nudged by about 10% (or, with no number, its first row dropped) in a second live run, so the code, the draft and the bridge records all agree on the wrong data. It only counts where the draft came out wrong.",
+    "- a. Every db.query result has its first number nudged by about 10% (or, with no number, its first row dropped) in a second live run. It only counts where the draft came out wrong. Read its catch rate with care: only the first number of each result is changed, so when the code reads the same data twice, or in a second column or row, the true value is in the results too and the check catches the contradiction. A database value that is wrong everywhere would not be caught, because the Inner Door compares the answer with what the code read, not with the truth.",
     "- b. The clean run's returned value is truncated (several rows) or nudged (one value), and the db.query bridge records the same way, before the Inner Door reads them. The draft stays as written.",
     "- c. The number in the clean draft that states the answer is changed by about 10%.",
     "- d. A period word in the clean draft is swapped (monthly and yearly), or the answer's unit or scale is changed with the digits kept (a fraction written as a percent, a percent as per thousand, or \"thousand\" added).",

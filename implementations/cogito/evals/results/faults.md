@@ -18,7 +18,7 @@ A fault is caught when the Inner Door's first check finds a mismatch. After a ca
 | d. Unit or period mismatch in the draft | 88 of 100 | 87.5% (79.0%–92.9%) | 69 | 8 | 0 | 11 | 0 | 0 | 12.5% |
 
 How each fault is planted (evals/lib/faults.ts):
-- a. Every db.query result has its first number nudged by about 10% (or, with no number, its first row dropped) in a second live run, so the code, the draft and the bridge records all agree on the wrong data. It only counts where the draft came out wrong.
+- a. Every db.query result has its first number nudged by about 10% (or, with no number, its first row dropped) in a second live run. It only counts where the draft came out wrong. Read its catch rate with care: only the first number of each result is changed, so when the code reads the same data twice, or in a second column or row, the true value is in the results too and the check catches the contradiction. A database value that is wrong everywhere would not be caught, because the Inner Door compares the answer with what the code read, not with the truth.
 - b. The clean run's returned value is truncated (several rows) or nudged (one value), and the db.query bridge records the same way, before the Inner Door reads them. The draft stays as written.
 - c. The number in the clean draft that states the answer is changed by about 10%.
 - d. A period word in the clean draft is swapped (monthly and yearly), or the answer's unit or scale is changed with the digits kept (a fraction written as a percent, a percent as per thousand, or "thousand" added).

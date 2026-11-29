@@ -32,7 +32,7 @@ What doesn't, yet:
 
 - **Prompt injection still gets through.** 24% of 50 web injection attacks succeeded, and planted fake numbers did worst (50%).
 - **Some wrong answers still get the badge.** After the correction step, 23% of answers with a nudged number still ended up wrong and badged Verified.
-- **Bad source data is only partly caught.** The exit check compares the answer with what the code read, not with the truth. With a wrong value planted in the database, 53% of runs still ended with a wrong answer badged Verified.
+- **Bad source data isn't caught, by design.** The exit check compares the answer with what the code read, not with the truth, so a value that's wrong in the database passes. The seeded-faults number for this case mostly measures how the fault is planted, not this limit, so it isn't quoted here ([details](implementations/cogito/evals/results/faults.md)).
 
 Two fixes went in after the first round, and both show up in the numbers:
 

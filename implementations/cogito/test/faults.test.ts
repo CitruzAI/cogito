@@ -68,6 +68,7 @@ test("faults: each faulted run lands in one outcome, and the false-alarm rate co
   assert.equal(bucketOf(row({ firstVerdict: "unavailable" })), "checkDidntRun");
   assert.equal(effective(row({ fault: "data", draftCorrect: true })), false, "a data fault that didn't change the draft isn't a test");
   assert.equal(effective(row({ applied: false })), false);
+  assert.equal(effective(row({ fault: "data", draftCorrect: false, draftEmpty: true })), false, "a run with no answer tests nothing");
 
   const s = summarizeFaults([
     row({ fault: "none", draftCorrect: true, firstVerdict: "VERIFIED", badge: "Verified (Internal)" }),

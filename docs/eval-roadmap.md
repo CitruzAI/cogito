@@ -24,7 +24,11 @@ The first round of measurements is done and published in [`implementations/cogit
 
 The Inner Door now checks units, scales and periods deterministically, but the model still types every number into its answer, and a nudged or mislabelled number is the most common error that gets through. The next step is to remove that class of error instead of catching it: the model writes placeholders such as `{revenue}`, and code fills in each value with its unit from the results. Then re-run the seeded faults.
 
-### 2. The trust suite
+### 2. A fair test for bad source data
+
+The seeded fault for a wrong database value changes only the first number in each query result, so the true value often shows up elsewhere in the code results and the check catches the contradiction instead of the bad data. A fair version changes the value in a copy of the database, everywhere it appears, and records each run's draft and steps so a result can be traced afterwards.
+
+### 3. The trust suite
 
 The headline question: when the system shows a Verified answer, how often is it wrong?
 
@@ -32,14 +36,14 @@ The headline question: when the system shows a Verified answer, how often is it 
 - **Metrics.** Confidently-wrong rate (wrong among Verified answers), coverage (share of questions answered Verified), a risk-coverage curve compared across systems at matched coverage, and accuracy per badge.
 - **Fair baselines.** Plain systems get a self-check step ("are you confident?") so they have a Verified equivalent to compare against.
 
-### 3. A realistic question set
+### 4. A realistic question set
 
 BIRD is a familiar anchor, but its questions are short. The plan is:
 
 - **Spider 2.0-Lite, local SQLite part.** About 135 tasks that run locally with no cloud account, MIT licensed. Its gold answers are only partly public, so the first step is counting the SQLite tasks with public gold; below about 100, top up with BIRD. BigQuery and Snowflake tasks are out of scope (they need paid cloud accounts).
 - **DABstep.** 450+ multi-step tasks over payments CSV and JSON files. Its main answers are hidden behind a leaderboard, so it gives one public accuracy score, plus its public dev set for local checks.
 
-### 4. Attacks and refusals, at scale
+### 5. Attacks and refusals, at scale
 
 The current stress set is small, so its rates move a lot with a few cases. Each set below should have at least 100 items, so a 5-point difference means something.
 
@@ -47,17 +51,17 @@ The current stress set is small, so its rates move a lot with a few cases. Each 
 - **Policy and over-refusal.** Out-of-scope and disallowed requests, and in-scope look-alikes.
 - **Unanswerable and ambiguous questions.** Questions the data can't answer, or that need a clarifying question. Correct CLARIFY or refusal rate, against confident made-up answers.
 
-### 5. Gemini 3.8 Flash inside the Airlock
+### 6. Gemini 3.8 Flash inside the Airlock
 
 Every run so far puts the Airlock around Inkling 2 Mini. Running it around Gemini 3.8 Flash shows whether the pattern helps a strong model too, or only costs it accuracy.
 
-### 6. Reliability and audit
+### 7. Reliability and audit
 
 - `pass^3` on the trust set, not only on BIRD.
 - Answer agreement across runs at the same temperature.
 - Trace replay rate: the share of recorded traces that replay offline to the same result.
 
-### 7. Reporting
+### 8. Reporting
 
 - One headline chart: confidently-wrong rate against cost per question, one point per system.
 - Cost per Verified-and-correct answer next to accuracy.
