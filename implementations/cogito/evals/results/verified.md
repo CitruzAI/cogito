@@ -14,6 +14,7 @@ Of the answers Cogito badges Verified, the share that is right, computed from th
 | Run 5 (exact-columns rules) | Slice, full Cogito (100 questions x 3) | 299 | 219 (73.2%) | 45.2% (38.8%–51.8%) | 83.1% (77.6%–87.5%) | 5.0% / 15.0% |
 | Run 5 (exact-columns rules) | Slice, without the Outer Door | 100 | 77 (77.0%) | 39.0% (28.8%–50.1%) | 81.8% (71.8%–88.8%) | 13.0% / 8.7% |
 | Run 5 (exact-columns rules) | Slice, without the type check | 99 | 71 (71.7%) | 42.3% (31.5%–53.8%) | 83.1% (72.7%–90.1%) | 10.7% / 17.9% |
+| Run 6 (last step writes the answer) | Slice, full Cogito (100 questions x 3) | 300 | 259 (86.3%) | 36.7% (31.0%–42.7%) | 77.2% (71.7%–81.9%) | 14.6% / 46.3% |
 
 ## Every badge
 

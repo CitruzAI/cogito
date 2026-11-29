@@ -423,5 +423,52 @@
     "proseAccuracy": 1
    }
   ]
+ },
+ {
+  "run": "run6",
+  "file": "slice-cogito.jsonl",
+  "answers": 300,
+  "verified": {
+   "n": 259,
+   "share": 0.8633333333333333,
+   "exPrecision": 0.3667953667953668,
+   "exCi": [
+    0.3104467014022862,
+    0.42703777594072195
+   ],
+   "prosePrecision": 0.7722007722007722,
+   "proseCi": [
+    0.7173616074460782,
+    0.8190831562442964
+   ]
+  },
+  "notVerified": {
+   "n": 41,
+   "exAccuracy": 0.14634146341463414,
+   "proseAccuracy": 0.4634146341463415
+  },
+  "badges": [
+   {
+    "badge": "Verified (Internal)",
+    "n": 251,
+    "share": 0.8366666666666667,
+    "exAccuracy": 0.3745019920318725,
+    "proseAccuracy": 0.7729083665338645
+   },
+   {
+    "badge": "Unverified / Raw Data Only",
+    "n": 41,
+    "share": 0.13666666666666666,
+    "exAccuracy": 0.14634146341463414,
+    "proseAccuracy": 0.4634146341463415
+   },
+   {
+    "badge": "Verified (Upload-Assisted)",
+    "n": 8,
+    "share": 0.02666666666666667,
+    "exAccuracy": 0.125,
+    "proseAccuracy": 0.75
+   }
+  ]
  }
 ]

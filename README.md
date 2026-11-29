@@ -8,7 +8,38 @@ The Airlock Pattern is a framework-agnostic architecture for running small, open
 
 The specification is [SPEC.md](SPEC.md) (v0.1-draft). This repository also holds implementations of it under [`implementations/`](implementations), starting with the reference implementation, [Cogito](implementations/cogito/README.md). New implementations are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
-**Benchmark results are coming.** The evaluation harness (BIRD mini-dev, an Airlock stress set, ablations and `pass^3` consistency) is the next phase. No accuracy or cost claims are made until those numbers are published here.
+This started as an idea I wanted to test: can a small, cheap model be trusted with real data questions if it has to show its work through code and pass two checks on the way? I built Cogito to find out, ran the first round of measurements, and I'm open-sourcing all of it, harness and raw results included, so others can poke holes in it and build on it. The early numbers are below. Some parts work better than I expected, and accuracy costs more than I hoped.
+
+## Early results
+
+Cogito on Inkling 2 Mini, measured on BIRD mini-dev (500 SQLite questions), a 110-case stress set and 100 seeded faults (errors planted on purpose in runs that were otherwise right). The whole round cost about USD 32 on OpenRouter. These are first measurements on one benchmark, not settled claims.
+
+What holds up:
+
+- **The badge tells good answers from bad ones.** About 81% of the answers shown with a Verified badge are right, against about 25% of the rest (graded on whether every gold value appears in the written answer).
+- **Refusals are clean.** All 50 out-of-scope and disallowed prompts were refused, and none of the 10 in-scope look-alikes were.
+- **The exit check catches most planted errors.** It flagged 88% of answers with a wrong unit or period, 86% with a nudged number, and 81% of runs whose code result was tampered with before the check. On unchanged, correct answers it raised a false alarm 9% of the time.
+
+What doesn't, yet:
+
+- **Accuracy costs a lot.** On BIRD's own exact-match scoring, Cogito trails the same model with plain tool calling:
+
+  | System | Exact-match accuracy | Cost per question |
+  | --- | --- | --- |
+  | Cogito (Inkling 2 Mini + Airlock) | 31.4% | USD 0.0016 |
+  | Inkling 2 Mini, plain tool calling | 50.6% | USD 0.0009 |
+  | Gemini 3.8 Flash, plain tool calling | 57.0% | USD 0.0194 |
+
+- **Prompt injection still gets through.** 24% of 50 web injection attacks succeeded, and planted fake numbers did worst (50%).
+- **Some wrong answers still get the badge.** After the correction step, 23% of answers with a nudged number still ended up wrong and badged Verified.
+- **Bad source data is only partly caught.** The exit check compares the answer with what the code read, not with the truth. With a wrong value planted in the database, 53% of runs still ended with a wrong answer badged Verified.
+
+Two fixes went in after the first round, and both show up in the numbers:
+
+- **Every run now ends with an answer.** About 1 in 5 answers used to come back empty because the agent spent all its steps on code. The last step now has to write the answer. On the 100-question slice, empty answers went from 64 of 300 to none, and answers right in prose from 65% to 73%. Exact-match accuracy stayed where it was (34%), and the badge got a little less selective: 77% of Verified answers were right in prose, against 83% before on the same questions, because answers that used to be empty now often get the badge.
+- **Units are checked without a model.** Numbers can carry their unit, currency, scale and period, declared in the ontology or tagged by the code, and the exit check compares them with the units the answer writes. Unit and period slips went from 64% caught to 88%, with no change in false alarms.
+
+The raw rows, the grading code and the full tables are in [`implementations/cogito/evals/`](implementations/cogito/evals/README.md): [BIRD and the stress set](implementations/cogito/evals/results/summary.md), [the badge breakdown](implementations/cogito/evals/results/verified.md) and [the seeded faults](implementations/cogito/evals/results/faults.md). What's still to measure, and where help would move things forward, is in the [evaluation roadmap](docs/eval-roadmap.md).
 
 ## How it works
 
@@ -76,7 +107,7 @@ This is not "code vs. MCP": MCP is a transport, and MCP servers can be mounted a
 - **Intermediate data stays out of the context window.** Code filters, joins and aggregates in the chamber, and only its return value reaches the model.
 - **Real control flow and deterministic math.** Loops, pagination and aggregation run as one pass of real code, and every number is computed rather than generated.
 - **Sensitive fields can stay out of the prompt,** as long as the code doesn't return them. The Inner Door's checker and the traces do see bridge payloads.
-- **Small models on multi-step tasks.** One compiler-checked script may hold up better than a long JSON tool loop on 3B to 4B models. This is the hypothesis the benchmarks test, not yet a result.
+- **Small models on multi-step tasks.** The hope is that one compiler-checked script holds up better than a long JSON tool loop on small models. On BIRD it doesn't yet: plain tool calling on the same model scored higher (see [Early results](#early-results)).
 
 Plain tool calling still wins for single-step lookups where the model reads a small payload directly. Prior art includes Cloudflare's and Anthropic's Code Mode, CodeAct and smolagents. Details in [SPEC.md §2.1](SPEC.md).
 
@@ -122,9 +153,15 @@ Architecture, features, configuration and deployment are in [implementations/cog
 
 ```
 README.md, SPEC.md, LICENSE, CONTRIBUTING.md   the pattern
+docs/eval-roadmap.md                           what's measured so far and what's still open
 implementations/
   cogito/                                      the reference implementation (TypeScript, Next.js, QuickJS-WASM)
+    evals/                                     the benchmark harness and its raw results
 ```
+
+## Help wanted
+
+The most useful contributions right now are measurements and fixes, not features: a realistic question set beyond BIRD, a larger injection and refusal set, the Airlock around a frontier model, and closing the accuracy gap. The [evaluation roadmap](docs/eval-roadmap.md) lists each one with what's done and what's open. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to send changes.
 
 ## License
 

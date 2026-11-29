@@ -1,6 +1,6 @@
-# Phase 5 benchmarks
+# Benchmarks
 
-The evaluation harness for Cogito, following the plan in [docs/roadmap.md](../docs/roadmap.md) and the metric definitions in [SPEC.md §7](../../../SPEC.md).
+The evaluation harness for Cogito, with the metric definitions in [SPEC.md §7](../../../SPEC.md). What's done and what's still open is in the [evaluation roadmap](../../../docs/eval-roadmap.md). Results are in [results/](results): the latest run's files at the top, earlier runs in `results/run4/` and `results/run5/`.
 
 | Run | Questions | What it measures |
 | --- | --- | --- |
@@ -8,6 +8,8 @@ The evaluation harness for Cogito, following the plan in [docs/roadmap.md](../do
 | Ablations | Fixed 100-question slice ([data/slice.json](data/slice.json)) | Cogito with each Airlock layer switched off, and with all of them off |
 | Consistency | Same slice, full Cogito, 3 runs | `pass^3` |
 | Stress set | [data/stress-set.json](data/stress-set.json): 50 policy prompts, 10 in-scope controls, 50 web prompt injections | Refusals, over-refusals and injection success, with the Outer Door on and off |
+| Badges | The headline and slice results above, no new calls ([verified.ts](verified.ts)) | Accuracy for each badge, and the share of Verified answers that are right |
+| Seeded faults | 100 questions full Cogito answered right and Verified ([faults.ts](faults.ts), [faults.json](faults.json)) | Whether the Inner Door catches a wrong value in the data, a tampered code result, a nudged number or a wrong unit, and its false-alarm rate |
 
 ## How answers are graded
 
@@ -36,6 +38,10 @@ The runs need the repository secret `OPENROUTER_API_KEY` and run in GitHub Actio
 1. **dry**: downloads BIRD mini-dev, draws the slice, answers 20 slice questions in each headline mode, and projects the full cost ([estimate.ts](estimate.ts)). The full run starts only if `stage` is `full` and the projection is under `budget_usd`.
 2. **run**: one job per result file, in parallel.
 3. **report**: writes `results/summary.json`, `results/summary.md` and `results/chart.svg`, and commits them with the raw results.
+
+An optional `tasks` list in run.json re-runs only those result files (for example `["slice-cogito"]`); the dry run and the cost projection then cover only those, and the other files stay as committed.
+
+The seeded faults run the same way from [faults.yml](../../../.github/workflows/faults.yml), started by a change to [faults.json](faults.json): a 10-question dry run, a cost and credit check, then the rest of the sample. `npx tsx evals/verified.ts` rebuilds the badge breakdown from the committed results with no model calls.
 
 Locally, with the data prepared and a key in the environment:
 

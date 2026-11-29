@@ -23,6 +23,10 @@ SPEC.md §6 defines three levels. The specification has no shared conformance te
 
 Cogito's tests (`implementations/cogito/test/`) show one way to cover each of these. Shared fixtures (sample traces that every implementation's replay must accept, and a common stress set) are planned and will live at the repository root once they exist.
 
+## Benchmarks
+
+What's measured so far and what's still open is in [docs/eval-roadmap.md](docs/eval-roadmap.md). If you want to take one of the open items, open an issue first saying which, so two people don't build the same thing. New measurements should publish their raw rows, prompts and seeds next to the summary, the way [`implementations/cogito/evals/results/`](implementations/cogito/evals/results) does.
+
 ## Pull requests
 
 Keep each pull request to one change, describe what a reader would see before and after it, and make sure CI passes. By contributing you agree that your contribution is licensed under the [Apache License 2.0](LICENSE).
