@@ -213,3 +213,19 @@ test("runners: both systems get the same rules for the graded result", () => {
   assert.match(COGITO_RESULT, /last successful run_code/);
   assert.match(PLAIN_RESULT, /last sql_query/);
 });
+
+test("verified precision: Verified answers are grouped across badges, errors are left out", async () => {
+  const { verifiedStats } = await import("../evals/verified");
+  const s = verifiedStats("r", "f", [
+    { badge: "Verified (Internal)", correctEx: true, correctValues: true },
+    { badge: "Verified (Upload-Assisted)", correctEx: false, correctValues: true },
+    { badge: "Unverified / Raw Data Only", correctEx: false, correctValues: false },
+    { badge: "Verified (Internal)", error: "boom" },
+  ]);
+  assert.equal(s.answers, 3);
+  assert.equal(s.verified.n, 2);
+  assert.equal(s.verified.exPrecision, 0.5);
+  assert.equal(s.verified.prosePrecision, 1);
+  assert.equal(s.notVerified.n, 1);
+  assert.deepEqual(s.badges.map((b) => b.badge), ["Verified (Internal)", "Verified (Upload-Assisted)", "Unverified / Raw Data Only"]);
+});
