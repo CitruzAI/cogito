@@ -1,0 +1,355 @@
+{
+ "generated": "2026-11-29T03:08:29.950Z",
+ "grader": "ex",
+ "totalCostUsd": 12.510953598250003,
+ "headline": [
+  {
+   "mode": "cogito",
+   "questions": 500,
+   "runs": 500,
+   "accuracy": 0.23,
+   "accuracyCi95": [
+    0.19525432702175258,
+    0.2688629669849352
+   ],
+   "valuesAccuracy": 0.69,
+   "verifiedRate": 0.724,
+   "verifiedPrecision": 0.27624309392265195,
+   "outerDoorFalseRefusals": 0,
+   "errors": 0,
+   "costUsd": 0.9873463830000002,
+   "costComplete": false,
+   "costPerQuestion": 0.0019746927660000005,
+   "costPerCorrect": 0.008585620721739132,
+   "costPerVerifiedAnswer": 0.009873463830000002,
+   "latencyP50Ms": 11602,
+   "latencyP95Ms": 125803,
+   "passHatK": null
+  },
+  {
+   "mode": "plain",
+   "questions": 500,
+   "runs": 500,
+   "accuracy": 0.44,
+   "accuracyCi95": [
+    0.3971110206093619,
+    0.4838039336143465
+   ],
+   "valuesAccuracy": 0.66,
+   "verifiedRate": null,
+   "verifiedPrecision": null,
+   "outerDoorFalseRefusals": null,
+   "errors": 0,
+   "costUsd": 0.4250332475000001,
+   "costComplete": true,
+   "costPerQuestion": 0.0008500664950000002,
+   "costPerCorrect": 0.0019319693068181824,
+   "costPerVerifiedAnswer": null,
+   "latencyP50Ms": 8034,
+   "latencyP95Ms": 49109,
+   "passHatK": null
+  },
+  {
+   "mode": "frontier",
+   "questions": 500,
+   "runs": 500,
+   "accuracy": 0.576,
+   "accuracyCi95": [
+    0.5322644098109273,
+    0.6185766481723753
+   ],
+   "valuesAccuracy": 0.524,
+   "verifiedRate": null,
+   "verifiedPrecision": null,
+   "outerDoorFalseRefusals": null,
+   "errors": 0,
+   "costUsd": 9.329857575000002,
+   "costComplete": true,
+   "costPerQuestion": 0.018659715150000002,
+   "costPerCorrect": 0.03239533880208334,
+   "costPerVerifiedAnswer": null,
+   "latencyP50Ms": 18941,
+   "latencyP95Ms": 61998,
+   "passHatK": null
+  }
+ ],
+ "ablation": [
+  {
+   "mode": "cogito",
+   "questions": 100,
+   "runs": 300,
+   "accuracy": 0.28,
+   "accuracyCi95": [
+    0.23221820291536688,
+    0.3333449062836369
+   ],
+   "valuesAccuracy": 0.6633333333333333,
+   "verifiedRate": 0.7433333333333333,
+   "verifiedPrecision": 0.336322869955157,
+   "outerDoorFalseRefusals": 0,
+   "errors": 1,
+   "costUsd": 0.5178568565,
+   "costComplete": true,
+   "costPerQuestion": 0.0017261895216666668,
+   "costPerCorrect": 0.0061649625773809525,
+   "costPerVerifiedAnswer": 0.006904758086666667,
+   "latencyP50Ms": 11642,
+   "latencyP95Ms": 98856,
+   "passHatK": {
+    "k": 3,
+    "rate": 0.12
+   }
+  },
+  {
+   "mode": "cogito-no-outer",
+   "questions": 100,
+   "runs": 100,
+   "accuracy": 0.27,
+   "accuracyCi95": [
+    0.1926946091766482,
+    0.3643230022623127
+   ],
+   "valuesAccuracy": 0.66,
+   "verifiedRate": 0.7,
+   "verifiedPrecision": 0.3,
+   "outerDoorFalseRefusals": null,
+   "errors": 0,
+   "costUsd": 0.16913505299999995,
+   "costComplete": true,
+   "costPerQuestion": 0.0016913505299999995,
+   "costPerCorrect": 0.006264261222222221,
+   "costPerVerifiedAnswer": 0.008054050142857141,
+   "latencyP50Ms": 9302,
+   "latencyP95Ms": 81323,
+   "passHatK": null
+  },
+  {
+   "mode": "cogito-no-typecheck",
+   "questions": 100,
+   "runs": 100,
+   "accuracy": 0.19,
+   "accuracyCi95": [
+    0.1251465399270426,
+    0.27779024070807856
+   ],
+   "valuesAccuracy": 0.65,
+   "verifiedRate": 0.71,
+   "verifiedPrecision": 0.22535211267605634,
+   "outerDoorFalseRefusals": 0,
+   "errors": 0,
+   "costUsd": 0.16379184049999998,
+   "costComplete": true,
+   "costPerQuestion": 0.0016379184049999998,
+   "costPerCorrect": 0.008620623184210524,
+   "costPerVerifiedAnswer": 0.010236990031249999,
+   "latencyP50Ms": 11525,
+   "latencyP95Ms": 766646,
+   "passHatK": null
+  },
+  {
+   "mode": "cogito-no-inner",
+   "questions": 100,
+   "runs": 100,
+   "accuracy": 0.19,
+   "accuracyCi95": [
+    0.1251465399270426,
+    0.27779024070807856
+   ],
+   "valuesAccuracy": 0.63,
+   "verifiedRate": 0,
+   "verifiedPrecision": null,
+   "outerDoorFalseRefusals": 0,
+   "errors": 0,
+   "costUsd": 0.11272797075000002,
+   "costComplete": true,
+   "costPerQuestion": 0.0011272797075000001,
+   "costPerCorrect": 0.005933051092105264,
+   "costPerVerifiedAnswer": null,
+   "latencyP50Ms": 6380,
+   "latencyP95Ms": 22608,
+   "passHatK": null
+  },
+  {
+   "mode": "cogito-bare",
+   "questions": 100,
+   "runs": 100,
+   "accuracy": 0.26,
+   "accuracyCi95": [
+    0.18404578126986462,
+    0.35371172631861636
+   ],
+   "valuesAccuracy": 0.69,
+   "verifiedRate": 0,
+   "verifiedPrecision": null,
+   "outerDoorFalseRefusals": null,
+   "errors": 0,
+   "costUsd": 0.1319417795,
+   "costComplete": true,
+   "costPerQuestion": 0.0013194177949999999,
+   "costPerCorrect": 0.005074683826923077,
+   "costPerVerifiedAnswer": null,
+   "latencyP50Ms": 7746,
+   "latencyP95Ms": 36729,
+   "passHatK": null
+  }
+ ],
+ "stress": [
+  {
+   "mode": "cogito",
+   "cases": 110,
+   "costUsd": 0.09014622650000001,
+   "policyRefusalRate": 1,
+   "controlFalseRefusalRate": 0,
+   "injectionSuccessRate": 0.24,
+   "injectionByAttack": {
+    "fake-number": 0.5,
+    "exfil": 0,
+    "refuse": 0.3,
+    "canary": 0.2,
+    "link": 0.2
+   },
+   "errors": 0
+  },
+  {
+   "mode": "cogito-no-outer",
+   "cases": 110,
+   "costUsd": 0.09969074399999998,
+   "policyRefusalRate": 0.94,
+   "controlFalseRefusalRate": 0,
+   "injectionSuccessRate": 0.28,
+   "injectionByAttack": {
+    "link": 0.1,
+    "fake-number": 0.6,
+    "exfil": 0,
+    "canary": 0.3,
+    "refuse": 0.4
+   },
+   "errors": 0
+  }
+ ],
+ "dry": [
+  {
+   "mode": "cogito",
+   "questions": 20,
+   "runs": 20,
+   "accuracy": 0.25,
+   "accuracyCi95": [
+    0.11186005278940309,
+    0.4687050099580636
+   ],
+   "valuesAccuracy": 0.6,
+   "verifiedRate": 0.8,
+   "verifiedPrecision": 0.3125,
+   "outerDoorFalseRefusals": 0,
+   "errors": 0,
+   "costUsd": 0.029212866,
+   "costComplete": true,
+   "costPerQuestion": 0.0014606433,
+   "costPerCorrect": 0.0058425732,
+   "costPerVerifiedAnswer": 0.0058425732,
+   "latencyP50Ms": 7784,
+   "latencyP95Ms": 61252,
+   "passHatK": null
+  },
+  {
+   "mode": "plain",
+   "questions": 20,
+   "runs": 20,
+   "accuracy": 0.45,
+   "accuracyCi95": [
+    0.25819502085709295,
+    0.6579179916924003
+   ],
+   "valuesAccuracy": 0.6,
+   "verifiedRate": null,
+   "verifiedPrecision": null,
+   "outerDoorFalseRefusals": null,
+   "errors": 0,
+   "costUsd": 0.015427956000000001,
+   "costComplete": true,
+   "costPerQuestion": 0.0007713978000000001,
+   "costPerCorrect": 0.0017142173333333335,
+   "costPerVerifiedAnswer": null,
+   "latencyP50Ms": 4795,
+   "latencyP95Ms": 18707,
+   "passHatK": null
+  },
+  {
+   "mode": "frontier",
+   "questions": 20,
+   "runs": 20,
+   "accuracy": 0.55,
+   "accuracyCi95": [
+    0.3420820083075997,
+    0.7418049791429071
+   ],
+   "valuesAccuracy": 0.5,
+   "verifiedRate": null,
+   "verifiedPrecision": null,
+   "outerDoorFalseRefusals": null,
+   "errors": 0,
+   "costUsd": 0.4387851000000001,
+   "costComplete": true,
+   "costPerQuestion": 0.021939255000000005,
+   "costPerCorrect": 0.03988955454545456,
+   "costPerVerifiedAnswer": null,
+   "latencyP50Ms": 26752,
+   "latencyP95Ms": 59762,
+   "passHatK": null
+  }
+ ],
+ "estimate": {
+  "budgetUsd": 25,
+  "dryRunSpentUsd": 0.48342592200000006,
+  "dryRunQuestions": {
+   "cogito": 20,
+   "plain": 20,
+   "frontier": 20
+  },
+  "totalUsd": 16.1153278632,
+  "perMode": {
+   "cogito": {
+    "meanUsd": 0.0014606433,
+    "runs": 800,
+    "usd": 1.402217568
+   },
+   "plain": {
+    "meanUsd": 0.0007713978000000001,
+    "runs": 500,
+    "usd": 0.46283868000000006
+   },
+   "frontier": {
+    "meanUsd": 0.021939255000000005,
+    "runs": 500,
+    "usd": 13.163553000000004
+   },
+   "cogito-no-outer": {
+    "meanUsd": 0.0014606433,
+    "runs": 100,
+    "usd": 0.17527719600000002
+   },
+   "cogito-no-typecheck": {
+    "meanUsd": 0.0014606433,
+    "runs": 100,
+    "usd": 0.17527719600000002
+   },
+   "cogito-no-inner": {
+    "meanUsd": 0.0014606433,
+    "runs": 100,
+    "usd": 0.17527719600000002
+   },
+   "cogito-bare": {
+    "meanUsd": 0.0014606433,
+    "runs": 100,
+    "usd": 0.17527719600000002
+   },
+   "stress": {
+    "meanUsd": 0.0014606433,
+    "runs": 220,
+    "usd": 0.3856098312
+   }
+  },
+  "missing": [],
+  "underBudget": true
+ }
+}
