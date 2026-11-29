@@ -7,7 +7,7 @@ import path from "node:path";
 import Database from "better-sqlite3";
 import { gradeAnswer, goldValues, numbersIn, MAX_GOLD_VALUES } from "../evals/lib/grade";
 import { stratifiedSlice, type BirdQuestion } from "../evals/lib/slice";
-import { phase5Plan, projectCost } from "../evals/lib/budget";
+import { dryModesFor, phase5Plan, planFor, projectCost } from "../evals/lib/budget";
 import { summarize, wilson, type RunResult } from "../evals/lib/stats";
 import { gradeStress, stubSearchPayload, type StressCase } from "../evals/lib/stress";
 import { renderChart } from "../evals/lib/chart";
@@ -89,6 +89,14 @@ test("budget: projection multiplies the dry-run mean by the plan's runs, with a 
   assert.ok(Math.abs(p.totalUsd - (1420 * 0.002 + 0.5 + 5)) < 1e-9);
   assert.deepEqual(p.missing, []);
   assert.deepEqual(projectCost({ cogito: [0.001] }, plan).missing.sort(), ["frontier", "plain"]);
+
+  // run.json's "tasks" list prices only those result files, and only their dry-run modes are needed.
+  const slice = planFor(plan, ["slice-cogito"]);
+  assert.deepEqual(slice.map((p) => p.runs), [300]);
+  assert.deepEqual(dryModesFor(slice), ["cogito"]);
+  assert.deepEqual(projectCost({ cogito: [0.002] }, slice, 1).totalUsd, 0.6);
+  assert.equal(planFor(plan, []).length, plan.length, "no list keeps every task");
+  assert.deepEqual(dryModesFor(plan), ["cogito", "plain", "frontier"]);
 });
 
 test("stats: accuracy, Wilson interval, verified answers, cost per verified answer and pass^k", () => {
@@ -228,4 +236,11 @@ test("verified precision: Verified answers are grouped across badges, errors are
   assert.equal(s.verified.prosePrecision, 1);
   assert.equal(s.notVerified.n, 1);
   assert.deepEqual(s.badges.map((b) => b.badge), ["Verified (Internal)", "Verified (Upload-Assisted)", "Unverified / Raw Data Only"]);
+});
+
+test("agent: the last step may not call a tool, so a run that spends every step on code still writes an answer", async () => {
+  const { finalStepWithoutTools, MAX_STEPS } = await import("../lib/agent");
+  assert.equal(finalStepWithoutTools({ stepNumber: 0 }), undefined);
+  assert.equal(finalStepWithoutTools({ stepNumber: MAX_STEPS - 2 }), undefined);
+  assert.deepEqual(finalStepWithoutTools({ stepNumber: MAX_STEPS - 1 }), { toolChoice: "none" }, "Mastra counts steps from 0, so this is the 8th");
 });

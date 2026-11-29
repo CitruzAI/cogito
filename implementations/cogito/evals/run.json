@@ -1,7 +1,7 @@
 {
-  "run": 5,
+  "run": 6,
   "stage": "full",
-  "budget_usd": 25,
+  "budget_usd": 5,
   "frontier_model": "google/gemini-3.8-flash",
-  "tasks": ["all-cogito", "all-plain", "all-frontier", "slice-cogito", "slice-cogito-no-outer", "slice-cogito-no-typecheck", "slice-cogito-no-inner", "slice-cogito-bare"]
+  "tasks": ["slice-cogito"]
 }

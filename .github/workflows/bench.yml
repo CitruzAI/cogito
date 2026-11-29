@@ -88,7 +88,11 @@ jobs:
           APP_DB_PATH: ${{ runner.temp }}/app.db
           TRACES_DIR: ${{ runner.temp }}/traces
         run: |
-          for m in cogito plain frontier; do npx tsx evals/bird.ts --mode $m --set dry --concurrency 4 --out evals/results/dry-$m.jsonl; done
+          # Only the modes run.json's tasks need priced, each measured fresh.
+          for m in $(npx tsx evals/estimate.ts --modes); do
+            rm -f "evals/results/dry-$m.jsonl"
+            npx tsx evals/bird.ts --mode "$m" --set dry --concurrency 4 --out "evals/results/dry-$m.jsonl"
+          done
       - id: estimate
         run: |
           set +e

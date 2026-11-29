@@ -8,7 +8,7 @@ import { Agent } from "@mastra/core/agent";
 import { createTool } from "@mastra/core/tools";
 import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import { z } from "zod";
-import { runCodeTool, MAX_STEPS } from "../../lib/agent";
+import { runCodeTool, MAX_STEPS, finalStepWithoutTools } from "../../lib/agent";
 import { getModel, maxOutputTokensFromEnv } from "../../lib/model";
 import { dbQuery, dbSchema, withDatabase } from "../../lib/bindings";
 import { metered, totals, withCollector, type CallCost } from "../../lib/metrics/turn";
@@ -172,13 +172,15 @@ export async function runCogito(mode: Mode, message: string, opts: { enforceOute
         badge: v.verdict === "deny" ? "Rejected (Scope)" : "Rejected (Policy)", outerDoor, steps: 0 };
     }
   }
-  const res = await (opts.agent ?? cogitoAgent).generate([{ role: "user", content: message }], { maxSteps: MAX_STEPS });
+  const res = await (opts.agent ?? cogitoAgent).generate([{ role: "user", content: message }], { maxSteps: MAX_STEPS, prepareStep: finalStepWithoutTools });
   const draft = res.text.trim();
   const turn = currentTurnBudget();
   const attempts = turn?.chamber?.attempts ?? [];
   const result = cogitoResult(attempts);
   if (!cfg.enableInnerDoor) return { text: draft, outerDoor, steps: res.steps?.length ?? 0, result };
-  if (!attempts.length || !draft) return { text: draft, badge: "No code ran", outerDoor, steps: res.steps?.length ?? 0, result };
+  if (!attempts.length) return { text: draft, badge: "No code ran", outerDoor, steps: res.steps?.length ?? 0, result };
+  // Code ran but the model wrote nothing (before finalStepWithoutTools, every run that used all its steps on code).
+  if (!draft) return { text: draft, badge: "No answer written", outerDoor, steps: res.steps?.length ?? 0, result };
   const outcome = await runInnerDoor(
     { question: message, draft, attempts, calls: turn?.chamber?.calls ?? [] },
     { verify: defaultVerify, synthesize: defaultSynthesize, maxVerifyRetries: cfg.maxVerifyRetries },
@@ -197,7 +199,7 @@ export type CogitoCapture = { draft: string; attempts: import("../../lib/chamber
 export async function captureCogito(message: string): Promise<CogitoCapture> {
   const { setAirlockConfig } = await import("../../lib/airlock/config");
   setAirlockConfig(configFor("cogito-no-outer"));
-  const res = await cogitoAgent.generate([{ role: "user", content: message }], { maxSteps: MAX_STEPS });
+  const res = await cogitoAgent.generate([{ role: "user", content: message }], { maxSteps: MAX_STEPS, prepareStep: finalStepWithoutTools });
   const turn = currentTurnBudget();
   return { draft: res.text.trim(), attempts: [...(turn?.chamber?.attempts ?? [])], calls: [...(turn?.chamber?.calls ?? [])], steps: res.steps?.length ?? 0 };
 }

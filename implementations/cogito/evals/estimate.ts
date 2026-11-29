@@ -1,8 +1,9 @@
-// Projects the full Phase 5 cost from the dry run and stops the run when it is over budget.
-//   npx tsx evals/estimate.ts [--budget 25]      exit code 0 = under budget, 2 = over budget, 1 = error
+// Projects the cost of the run.json tasks (all of Phase 5 by default) from the dry run and stops the run when it is over budget.
+//   npx tsx evals/estimate.ts [--budget 25]      also: --modes prints the dry-run modes the tasks need
+//   exit code 0 = under budget, 2 = over budget, 1 = error
 import fs from "node:fs";
 import path from "node:path";
-import { phase5Plan, projectCost } from "./lib/budget";
+import { dryModesFor, phase5Plan, planFor, projectCost } from "./lib/budget";
 
 const RESULTS = path.join(process.cwd(), "evals", "results");
 
@@ -13,11 +14,14 @@ function readCosts(file: string): number[] {
 
 const i = process.argv.indexOf("--budget");
 const budget = Number(i >= 0 ? process.argv[i + 1] : process.env.BUDGET_USD ?? "25");
-const dry: Record<string, number[]> = {};
-for (const mode of ["cogito", "plain", "frontier"]) dry[mode] = readCosts(path.join(RESULTS, `dry-${mode}.jsonl`));
 const birdQuestions = JSON.parse(fs.readFileSync(path.join(process.env.BIRD_DIR || path.join("evals", ".data", "bird"), "questions.json"), "utf8")).length;
 const stressCases = JSON.parse(fs.readFileSync(path.join("evals", "data", "stress-set.json"), "utf8")).cases.length;
-const projection = projectCost(dry, phase5Plan({ birdQuestions, sliceQuestions: 100, stressCases }));
+const tasks = (JSON.parse(fs.readFileSync(path.join("evals", "run.json"), "utf8")) as { tasks?: string[] }).tasks;
+const plan = planFor(phase5Plan({ birdQuestions, sliceQuestions: 100, stressCases }), tasks);
+if (process.argv.includes("--modes")) { console.log(dryModesFor(plan).join(" ")); process.exit(0); }
+const dry: Record<string, number[]> = {};
+for (const mode of dryModesFor(plan)) dry[mode] = readCosts(path.join(RESULTS, `dry-${mode}.jsonl`));
+const projection = projectCost(dry, plan);
 const spentDry = Object.values(dry).flat().reduce((s, c) => s + c, 0);
 const report = { budgetUsd: budget, dryRunSpentUsd: spentDry, dryRunQuestions: Object.fromEntries(Object.entries(dry).map(([k, v]) => [k, v.length])), ...projection, underBudget: projection.totalUsd <= budget && !projection.missing.length };
 fs.mkdirSync(RESULTS, { recursive: true });

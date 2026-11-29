@@ -2,23 +2,36 @@
 // question, per mode, times the number of runs the plan needs, is the projected total. The full runs start only
 // when the projection is under the budget.
 
-export type PlanItem = { mode: string; runs: number };
+/** `task` is the result file the runs go into (run.json's optional "tasks" list re-runs only some of them). */
+export type PlanItem = { mode: string; runs: number; task?: string };
 
 /** Phase 5 plan: 500 questions × 3 headline modes; ablations on the 100 slice; pass^3 = 3 repeats of full Cogito
  *  on the slice (one of which is the full-Cogito ablation row); the stress set. */
 export function phase5Plan(opts: { birdQuestions: number; sliceQuestions: number; stressCases: number }): PlanItem[] {
   const { birdQuestions: b, sliceQuestions: s, stressCases: x } = opts;
   return [
-    { mode: "cogito", runs: b },
-    { mode: "plain", runs: b },
-    { mode: "frontier", runs: b },
-    { mode: "cogito", runs: s * 3 },
-    { mode: "cogito-no-outer", runs: s },
-    { mode: "cogito-no-typecheck", runs: s },
-    { mode: "cogito-no-inner", runs: s },
-    { mode: "cogito-bare", runs: s },
-    { mode: "stress", runs: x * 2 },
+    { task: "all-cogito", mode: "cogito", runs: b },
+    { task: "all-plain", mode: "plain", runs: b },
+    { task: "all-frontier", mode: "frontier", runs: b },
+    { task: "slice-cogito", mode: "cogito", runs: s * 3 },
+    { task: "slice-cogito-no-outer", mode: "cogito-no-outer", runs: s },
+    { task: "slice-cogito-no-typecheck", mode: "cogito-no-typecheck", runs: s },
+    { task: "slice-cogito-no-inner", mode: "cogito-no-inner", runs: s },
+    { task: "slice-cogito-bare", mode: "cogito-bare", runs: s },
+    { task: "stress-cogito", mode: "stress", runs: x },
+    { task: "stress-cogito-no-outer", mode: "stress", runs: x },
   ];
+}
+
+/** The plan cut to run.json's "tasks" list; an empty or missing list keeps every task. */
+export function planFor(plan: PlanItem[], tasks?: string[]): PlanItem[] {
+  return tasks?.length ? plan.filter((p) => !p.task || tasks.includes(p.task)) : plan;
+}
+
+/** The dry-run modes a plan needs priced (ablations and the stress set are priced like full Cogito). */
+export function dryModesFor(plan: PlanItem[]): string[] {
+  const modes = new Set(plan.map((p) => (["plain", "frontier"].includes(p.mode) ? p.mode : "cogito")));
+  return ["cogito", "plain", "frontier"].filter((m) => modes.has(m));
 }
 
 /** Ablation modes cost about what full Cogito costs (they only drop calls); the stress set is priced like it too. */

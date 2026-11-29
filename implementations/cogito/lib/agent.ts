@@ -16,6 +16,14 @@ import { APP_NAME, COMPANY_NAME } from "./app-info";
 /** Cost guard: at most this many LLM steps (tool round-trips) per run. */
 export const MAX_STEPS = 8;
 
+/**
+ * The last step may not call a tool, so a run that spends every step on run_code still ends with a written answer.
+ * Without it, a turn that used all MAX_STEPS on code came back with no text at all. Mastra counts steps from 0.
+ */
+export function finalStepWithoutTools({ stepNumber }: { stepNumber: number }): { toolChoice: "none" } | undefined {
+  return stepNumber >= MAX_STEPS - 1 ? { toolChoice: "none" } : undefined;
+}
+
 // The ONE capability. Everything else (DB, APIs) is reached by code calling typed bindings.
 export const runCodeTool = createTool({
   id: "run_code",
@@ -74,7 +82,7 @@ export const assistant = new Agent({
   tools: { run_code: runCodeTool },
   // Conversation history per thread, kept in SQLite (lib/storage.ts).
   memory,
-  defaultOptions: { maxSteps: MAX_STEPS },
+  defaultOptions: { maxSteps: MAX_STEPS, prepareStep: finalStepWithoutTools },
 });
 
 export const mastra = new Mastra({ agents: { assistant }, storage });
