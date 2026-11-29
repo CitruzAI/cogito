@@ -26,10 +26,20 @@ export function withDatabase<T>(file: string, fn: () => T): T {
   return dbScope.run(file, fn);
 }
 
+// Benchmark-only: the seeded-faults suite (evals/faults.ts) plants a wrong value in what db.query returns, inside
+// withQueryFault(). The app never sets it.
+type QueryFault = (rows: Record<string, unknown>[]) => Record<string, unknown>[];
+const faultScope = new AsyncLocalStorage<QueryFault>();
+export function withQueryFault<T>(fault: QueryFault, fn: () => T): T {
+  return faultScope.run(fault, fn);
+}
+
 export function dbQuery(sql: string, params: unknown[] = []) {
   const stmt = conn().prepare(sql);
   if (!stmt.reader) throw new Error("Only read-only SELECT statements are allowed");
-  const rows = stmt.all(...(params as never[])) as Record<string, unknown>[];
+  const fault = faultScope.getStore();
+  const read = stmt.all(...(params as never[])) as Record<string, unknown>[];
+  const rows = fault ? fault(read) : read;
   return rows.length > MAX_ROWS
     ? { rows: rows.slice(0, MAX_ROWS), truncated: true, totalRows: rows.length }
     : { rows, truncated: false, totalRows: rows.length };

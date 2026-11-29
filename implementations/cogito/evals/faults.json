@@ -1,0 +1,8 @@
+{
+  "run": 1,
+  "stage": "full",
+  "sample": 100,
+  "dry": 10,
+  "seed": 20261129,
+  "budget_usd": 15
+}

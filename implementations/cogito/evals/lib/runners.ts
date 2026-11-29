@@ -185,3 +185,19 @@ export async function runCogito(mode: Mode, message: string, opts: { enforceOute
   );
   return { text: outcome.finalText || draft, draft, badge: outcome.badge, outerDoor, steps: res.steps?.length ?? 0, result };
 }
+
+/** What one full-Cogito run produced before the Inner Door: the draft, the chamber attempts and the bridge calls. */
+export type CogitoCapture = { draft: string; attempts: import("../../lib/chamber/chamber").ChamberAttempt[]; calls: import("../../lib/chamber/chamber").RecordedCall[]; steps: number };
+
+/**
+ * Runs the Sealed Chamber agent on one question and returns what the Inner Door would check, without running it
+ * (the seeded-faults suite, evals/faults.ts, runs the Inner Door itself on the clean and the faulted inputs).
+ * Call inside withCollector, withDatabase and withTurnBudget, as answer() does.
+ */
+export async function captureCogito(message: string): Promise<CogitoCapture> {
+  const { setAirlockConfig } = await import("../../lib/airlock/config");
+  setAirlockConfig(configFor("cogito-no-outer"));
+  const res = await cogitoAgent.generate([{ role: "user", content: message }], { maxSteps: MAX_STEPS });
+  const turn = currentTurnBudget();
+  return { draft: res.text.trim(), attempts: [...(turn?.chamber?.attempts ?? [])], calls: [...(turn?.chamber?.calls ?? [])], steps: res.steps?.length ?? 0 };
+}
