@@ -1,11 +1,13 @@
 // The Inner Door (SPEC 3.4). Before the user sees a code-backed answer, a decision model
 // checks every claim in the draft against the chamber's stdout and the recorded bridge payloads.
+//   (a deterministic unit check runs first, lib/airlock/unit-check.ts; its mismatches count like the model's)
 //   VERIFIED  -> the draft is shown, badged Verified (Internal), Verified (Web-Assisted) or Verified (Upload-Assisted);
 //   MISMATCH  -> the exact mismatches go back to the synthesizer for one corrected draft (maxVerifyRetries);
 //   still MISMATCH, or the check can't run -> fail closed: the raw chamber output, badged Unverified / Raw Data Only.
 import { BADGES, verifiedBadge, type Badge, type InnerDoorVerdict } from "./badges";
 import type { ChamberAttempt, RecordedCall } from "../chamber/chamber";
 import type { ClaimCheck, Validation } from "../validation/validator";
+import { unitMismatches } from "./unit-check";
 
 export type VerifyInput = { question: string; draftAnswer: string; chamberStdout: string[]; recordedBridgeCalls: RecordedCall[] };
 export type VerifyResult = { verdict: InnerDoorVerdict; confidence: number; mismatches: string[]; costUsd?: number; model?: string };
@@ -78,7 +80,11 @@ export async function runInnerDoor(input: RunInnerDoorInput, deps: RunInnerDoorD
   const history: InnerDoorAttempt[] = [];
   let draft = input.draft;
   for (let i = 0; i <= deps.maxVerifyRetries; i++) {
-    const v = await deps.verify({ question, draftAnswer: draft, chamberStdout, recordedBridgeCalls: calls });
+    // The deterministic unit check first (lib/airlock/unit-check.ts): a mismatch there needs no model call.
+    const units = unitMismatches({ question, draft, attempts, calls });
+    const v = units.length
+      ? { verdict: "MISMATCH" as const, confidence: 1, mismatches: units }
+      : await deps.verify({ question, draftAnswer: draft, chamberStdout, recordedBridgeCalls: calls });
     if ("unavailable" in v) {
       return { finalText: rawDataAnswer(attempts, "unavailable"), badge: BADGES.unverified, attempts: history, failedClosed: "unavailable", unavailable: v.unavailable };
     }

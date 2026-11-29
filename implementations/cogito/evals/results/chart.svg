@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="816" height="490" viewBox="0 0 816 490" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="56" y="26" font-size="15" font-weight="600" fill="#111">Accuracy (bars, 95% CI) and cost per correct answer</text>
+<line x1="56" x2="796" y1="320" y2="320" stroke="#e5e7eb"/>
+<text x="48" y="324" text-anchor="end" fill="#6b7280">0%</text>
+<line x1="56" x2="796" y1="255" y2="255" stroke="#e5e7eb"/>
+<text x="48" y="259" text-anchor="end" fill="#6b7280">25%</text>
+<line x1="56" x2="796" y1="190" y2="190" stroke="#e5e7eb"/>
+<text x="48" y="194" text-anchor="end" fill="#6b7280">50%</text>
+<line x1="56" x2="796" y1="125" y2="125" stroke="#e5e7eb"/>
+<text x="48" y="129" text-anchor="end" fill="#6b7280">75%</text>
+<line x1="56" x2="796" y1="60" y2="60" stroke="#e5e7eb"/>
+<text x="48" y="64" text-anchor="end" fill="#6b7280">100%</text>
+<rect x="96" y="238.36" width="46" height="81.64" fill="#2563eb" rx="3"/>
+<line x1="119" x2="119" y1="227.44801036754922" y2="248.53453652814184" stroke="#111" stroke-width="1.2"/>
+<text x="119" y="221.44801036754922" text-anchor="middle" fill="#111" font-weight="600">31%</text>
+<text transform="translate(119,332) rotate(40)" fill="#374151">Cogito (full Airlock)</text>
+<text x="119" y="314" text-anchor="middle" fill="#ffffff" font-size="10">$0.0050</text>
+<rect x="156" y="188.44" width="46" height="131.56" fill="#f59e0b" rx="3"/>
+<line x1="179" x2="179" y1="177.10122749157318" y2="199.8025613182432" stroke="#111" stroke-width="1.2"/>
+<text x="179" y="171.10122749157318" text-anchor="middle" fill="#111" font-weight="600">51%</text>
+<text transform="translate(179,332) rotate(40)" fill="#374151">Plain tool calling, Inkling 2 Mini</text>
+<text x="179" y="314" text-anchor="middle" fill="#ffffff" font-size="10">$0.0018</text>
+<rect x="216" y="171.8" width="46" height="148.2" fill="#9333ea" rx="3"/>
+<line x1="239" x2="239" y1="160.69822843036704" y2="183.1793076841579" stroke="#111" stroke-width="1.2"/>
+<text x="239" y="154.69822843036704" text-anchor="middle" fill="#111" font-weight="600">57%</text>
+<text transform="translate(239,332) rotate(40)" fill="#374151">Plain tool calling, frontier model</text>
+<text x="239" y="314" text-anchor="middle" fill="#ffffff" font-size="10">$0.0341</text>
+<text x="186" y="46" text-anchor="middle" fill="#374151" font-weight="600">BIRD mini-dev, all questions</text>
+<rect x="366" y="232.46666666666667" width="46" height="87.53333333333333" fill="#2563eb" rx="3"/>
+<line x1="389" x2="389" y1="218.1036485937287" y2="245.75583608513028" stroke="#111" stroke-width="1.2"/>
+<text x="389" y="212.1036485937287" text-anchor="middle" fill="#111" font-weight="600">34%</text>
+<text transform="translate(389,332) rotate(40)" fill="#374151">Cogito (full Airlock)</text>
+<text x="389" y="314" text-anchor="middle" fill="#ffffff" font-size="10">$0.0062</text>
+<rect x="426" y="234.2" width="46" height="85.8" fill="#64748b" rx="3"/>
+<line x1="449" x2="449" y1="208.9934168832496" y2="256.13624213587184" stroke="#111" stroke-width="1.2"/>
+<text x="449" y="202.9934168832496" text-anchor="middle" fill="#111" font-weight="600">33%</text>
+<text transform="translate(449,332) rotate(40)" fill="#374151">Cogito without the Outer Door</text>
+<text x="449" y="314" text-anchor="middle" fill="#ffffff" font-size="10">$0.0048</text>
+<rect x="486" y="234.2" width="46" height="85.8" fill="#64748b" rx="3"/>
+<line x1="509" x2="509" y1="208.9934168832496" y2="256.13624213587184" stroke="#111" stroke-width="1.2"/>
+<text x="509" y="202.9934168832496" text-anchor="middle" fill="#111" font-weight="600">33%</text>
+<text transform="translate(509,332) rotate(40)" fill="#374151">Cogito without the type check</text>
+<text x="509" y="314" text-anchor="middle" fill="#ffffff" font-size="10">$0.0048</text>
+<rect x="546" y="229" width="46" height="91" fill="#64748b" rx="3"/>
+<line x1="569" x2="569" y1="203.66107711591474" y2="251.45332790095716" stroke="#111" stroke-width="1.2"/>
+<text x="569" y="197.66107711591474" text-anchor="middle" fill="#111" font-weight="600">35%</text>
+<text transform="translate(569,332) rotate(40)" fill="#374151">Cogito without the Inner Door</text>
+<text x="569" y="314" text-anchor="middle" fill="#ffffff" font-size="10">$0.0029</text>
+<rect x="606" y="236.8" width="46" height="83.2" fill="#64748b" rx="3"/>
+<line x1="629" x2="629" y1="211.67671414043411" y2="258.4605718798121" stroke="#111" stroke-width="1.2"/>
+<text x="629" y="205.67671414043411" text-anchor="middle" fill="#111" font-weight="600">32%</text>
+<text transform="translate(629,332) rotate(40)" fill="#374151">Code execution only (no Airlock layers)</text>
+<text x="629" y="314" text-anchor="middle" fill="#ffffff" font-size="10">$0.0038</text>
+<text x="516" y="46" text-anchor="middle" fill="#374151" font-weight="600">Fixed 100-question slice</text>
+<text x="56" y="480" fill="#6b7280" font-size="11">Labels inside bars: cost per correct answer (OpenRouter-reported).</text>
+</svg>

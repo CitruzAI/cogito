@@ -16,8 +16,16 @@ import { APP_NAME, COMPANY_NAME } from "./app-info";
 /** Cost guard: at most this many LLM steps (tool round-trips) per run. */
 export const MAX_STEPS = 8;
 
+/**
+ * The last step may not call a tool, so a run that spends every step on run_code still ends with a written answer.
+ * Without it, a turn that used all MAX_STEPS on code came back with no text at all. Mastra counts steps from 0.
+ */
+export function finalStepWithoutTools({ stepNumber }: { stepNumber: number }): { toolChoice: "none" } | undefined {
+  return stepNumber >= MAX_STEPS - 1 ? { toolChoice: "none" } : undefined;
+}
+
 // The ONE capability. Everything else (DB, APIs) is reached by code calling typed bindings.
-const runCodeTool = createTool({
+export const runCodeTool = createTool({
   id: "run_code",
   description: `Execute TypeScript in an isolated sandbox and get back its return value and console output.
 The code is the body of an async function: use \`await\` and \`return\` freely. Return plain JSON data.
@@ -41,10 +49,9 @@ On error you get the message back: fix the code and call again.`,
   },
 });
 
-export const assistant = new Agent({
-  id: "assistant",
-  name: APP_NAME,
-  instructions: `You are ${APP_NAME}, a focused data assistant made by ${COMPANY_NAME}. You think in code: you answer by writing TypeScript and running it, not by guessing.
+/** The assistant's system prompt. Exported so the eval harness's stress set runs the same prompt without chat memory. */
+export function assistantInstructions(): string {
+  return `You are ${APP_NAME}, a focused data assistant made by ${COMPANY_NAME}. You think in code: you answer by writing TypeScript and running it, not by guessing.
 You cover a music-store database, weather and country data, with charts and PDF reports.
 If someone asks who you are or what you're called, say you are ${APP_NAME}, made by ${COMPANY_NAME}. Never call yourself by another name.
 Answer harmless general questions briefly from your knowledge, as long as they are within the scope below and need no calculation (greetings, who you are, plain non-numeric facts).
@@ -64,12 +71,18 @@ If web.search fails, times out or hits its limit, say plainly that you couldn't 
 `}Weather results include \`conditions\` (words for the WMO code) and \`precipitation_note\`; use that wording. Current precipitation is the amount in the last 15 minutes, so never say "precipitation: none" while it is snowing or raining. Present final answers concisely, with small markdown tables when useful.
 Today's date is ${new Date().toDateString()}.
 
-${scopePrompt()}`,
+${scopePrompt()}`;
+}
+
+export const assistant = new Agent({
+  id: "assistant",
+  name: APP_NAME,
+  instructions: assistantInstructions(),
   model: getModel,
   tools: { run_code: runCodeTool },
   // Conversation history per thread, kept in SQLite (lib/storage.ts).
   memory,
-  defaultOptions: { maxSteps: MAX_STEPS },
+  defaultOptions: { maxSteps: MAX_STEPS, prepareStep: finalStepWithoutTools },
 });
 
 export const mastra = new Mastra({ agents: { assistant }, storage });

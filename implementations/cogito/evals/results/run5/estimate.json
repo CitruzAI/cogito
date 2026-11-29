@@ -1,0 +1,54 @@
+{
+ "budgetUsd": 25,
+ "dryRunSpentUsd": 0.5281042055,
+ "dryRunQuestions": {
+  "cogito": 20,
+  "plain": 20,
+  "frontier": 20
+ },
+ "totalUsd": 17.859628615800002,
+ "perMode": {
+  "cogito": {
+   "meanUsd": 0.0018265420750000001,
+   "runs": 800,
+   "usd": 1.7534803920000002
+  },
+  "plain": {
+   "meanUsd": 0.0007415944499999999,
+   "runs": 500,
+   "usd": 0.44495666999999994
+  },
+  "frontier": {
+   "meanUsd": 0.023837073750000003,
+   "runs": 500,
+   "usd": 14.302244250000001
+  },
+  "cogito-no-outer": {
+   "meanUsd": 0.0018265420750000001,
+   "runs": 100,
+   "usd": 0.21918504900000002
+  },
+  "cogito-no-typecheck": {
+   "meanUsd": 0.0018265420750000001,
+   "runs": 100,
+   "usd": 0.21918504900000002
+  },
+  "cogito-no-inner": {
+   "meanUsd": 0.0018265420750000001,
+   "runs": 100,
+   "usd": 0.21918504900000002
+  },
+  "cogito-bare": {
+   "meanUsd": 0.0018265420750000001,
+   "runs": 100,
+   "usd": 0.21918504900000002
+  },
+  "stress": {
+   "meanUsd": 0.0018265420750000001,
+   "runs": 220,
+   "usd": 0.4822071078
+  }
+ },
+ "missing": [],
+ "underBudget": true
+}

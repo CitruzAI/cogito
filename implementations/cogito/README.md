@@ -90,6 +90,8 @@ npm test                  # unit and integration tests
 OFFLINE=1 npm test        # skips tests that need the network
 ```
 
+The benchmark harness (BIRD mini-dev, the stress set, ablations and seeded faults) and its raw results are in [`evals/`](evals/README.md). The early results are summed up in the [root README](../../README.md#early-results).
+
 `scripts/check-samples.ts` runs every sample prompt against a running deployment, and `npm run ask -- "your question"` prints the raw AG-UI event stream for one question. For local UI work without paid calls, `node scripts/mock-decisions.mjs` stands in for the Decisions API.
 
 ## Replay

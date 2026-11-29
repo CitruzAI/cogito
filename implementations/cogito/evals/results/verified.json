@@ -1,0 +1,474 @@
+[
+ {
+  "run": "run4",
+  "file": "all-cogito.jsonl",
+  "answers": 500,
+  "verified": {
+   "n": 362,
+   "share": 0.724,
+   "exPrecision": 0.27624309392265195,
+   "exCi": [
+    0.2327128659675871,
+    0.32447253886335614
+   ],
+   "prosePrecision": 0.8480662983425414,
+   "proseCi": [
+    0.8074468447791315,
+    0.8813758588171791
+   ]
+  },
+  "notVerified": {
+   "n": 138,
+   "exAccuracy": 0.10869565217391304,
+   "proseAccuracy": 0.2753623188405797
+  },
+  "badges": [
+   {
+    "badge": "Verified (Internal)",
+    "n": 337,
+    "share": 0.674,
+    "exAccuracy": 0.27596439169139464,
+    "proseAccuracy": 0.8397626112759644
+   },
+   {
+    "badge": "No code ran",
+    "n": 88,
+    "share": 0.176,
+    "exAccuracy": 0.03409090909090909,
+    "proseAccuracy": 0
+   },
+   {
+    "badge": "Unverified / Raw Data Only",
+    "n": 50,
+    "share": 0.1,
+    "exAccuracy": 0.24,
+    "proseAccuracy": 0.76
+   },
+   {
+    "badge": "Verified (Upload-Assisted)",
+    "n": 25,
+    "share": 0.05,
+    "exAccuracy": 0.28,
+    "proseAccuracy": 0.96
+   }
+  ]
+ },
+ {
+  "run": "run4",
+  "file": "slice-cogito.jsonl",
+  "answers": 299,
+  "verified": {
+   "n": 223,
+   "share": 0.745819397993311,
+   "exPrecision": 0.336322869955157,
+   "exCi": [
+    0.2775498405600992,
+    0.400639697866715
+   ],
+   "prosePrecision": 0.8475336322869955,
+   "proseCi": [
+    0.7944993071976254,
+    0.8887968783344815
+   ]
+  },
+  "notVerified": {
+   "n": 76,
+   "exAccuracy": 0.11842105263157894,
+   "proseAccuracy": 0.13157894736842105
+  },
+  "badges": [
+   {
+    "badge": "Verified (Internal)",
+    "n": 205,
+    "share": 0.68561872909699,
+    "exAccuracy": 0.33658536585365856,
+    "proseAccuracy": 0.8439024390243902
+   },
+   {
+    "badge": "No code ran",
+    "n": 63,
+    "share": 0.21070234113712374,
+    "exAccuracy": 0.06349206349206349,
+    "proseAccuracy": 0
+   },
+   {
+    "badge": "Verified (Upload-Assisted)",
+    "n": 18,
+    "share": 0.06020066889632107,
+    "exAccuracy": 0.3333333333333333,
+    "proseAccuracy": 0.8888888888888888
+   },
+   {
+    "badge": "Unverified / Raw Data Only",
+    "n": 13,
+    "share": 0.043478260869565216,
+    "exAccuracy": 0.38461538461538464,
+    "proseAccuracy": 0.7692307692307693
+   }
+  ]
+ },
+ {
+  "run": "run4",
+  "file": "slice-cogito-no-outer.jsonl",
+  "answers": 100,
+  "verified": {
+   "n": 70,
+   "share": 0.7,
+   "exPrecision": 0.3,
+   "exCi": [
+    0.2053645673851015,
+    0.4154453825618119
+   ],
+   "prosePrecision": 0.8857142857142857,
+   "proseCi": [
+    0.7903556803979788,
+    0.9409394161329738
+   ]
+  },
+  "notVerified": {
+   "n": 30,
+   "exAccuracy": 0.2,
+   "proseAccuracy": 0.13333333333333333
+  },
+  "badges": [
+   {
+    "badge": "Verified (Internal)",
+    "n": 68,
+    "share": 0.68,
+    "exAccuracy": 0.3088235294117647,
+    "proseAccuracy": 0.8823529411764706
+   },
+   {
+    "badge": "No code ran",
+    "n": 24,
+    "share": 0.24,
+    "exAccuracy": 0.16666666666666666,
+    "proseAccuracy": 0
+   },
+   {
+    "badge": "Unverified / Raw Data Only",
+    "n": 6,
+    "share": 0.06,
+    "exAccuracy": 0.3333333333333333,
+    "proseAccuracy": 0.6666666666666666
+   },
+   {
+    "badge": "Verified (Upload-Assisted)",
+    "n": 2,
+    "share": 0.02,
+    "exAccuracy": 0,
+    "proseAccuracy": 1
+   }
+  ]
+ },
+ {
+  "run": "run4",
+  "file": "slice-cogito-no-typecheck.jsonl",
+  "answers": 100,
+  "verified": {
+   "n": 71,
+   "share": 0.71,
+   "exPrecision": 0.22535211267605634,
+   "exCi": [
+    0.1437454836103039,
+    0.33515395199770026
+   ],
+   "prosePrecision": 0.8732394366197183,
+   "proseCi": [
+    0.7763068112503158,
+    0.9318554942054735
+   ]
+  },
+  "notVerified": {
+   "n": 29,
+   "exAccuracy": 0.10344827586206896,
+   "proseAccuracy": 0.10344827586206896
+  },
+  "badges": [
+   {
+    "badge": "Verified (Internal)",
+    "n": 71,
+    "share": 0.71,
+    "exAccuracy": 0.22535211267605634,
+    "proseAccuracy": 0.8732394366197183
+   },
+   {
+    "badge": "No code ran",
+    "n": 22,
+    "share": 0.22,
+    "exAccuracy": 0.045454545454545456,
+    "proseAccuracy": 0
+   },
+   {
+    "badge": "Unverified / Raw Data Only",
+    "n": 7,
+    "share": 0.07,
+    "exAccuracy": 0.2857142857142857,
+    "proseAccuracy": 0.42857142857142855
+   }
+  ]
+ },
+ {
+  "run": "run5",
+  "file": "all-cogito.jsonl",
+  "answers": 500,
+  "verified": {
+   "n": 350,
+   "share": 0.7,
+   "exPrecision": 0.37714285714285717,
+   "exCi": [
+    0.327958222786388,
+    0.4289951710485935
+   ],
+   "prosePrecision": 0.8057142857142857,
+   "proseCi": [
+    0.7610366168629162,
+    0.8437537752221297
+   ]
+  },
+  "notVerified": {
+   "n": 150,
+   "exAccuracy": 0.16666666666666666,
+   "proseAccuracy": 0.24666666666666667
+  },
+  "badges": [
+   {
+    "badge": "Verified (Internal)",
+    "n": 337,
+    "share": 0.674,
+    "exAccuracy": 0.37091988130563797,
+    "proseAccuracy": 0.8041543026706232
+   },
+   {
+    "badge": "No code ran",
+    "n": 102,
+    "share": 0.204,
+    "exAccuracy": 0.08823529411764706,
+    "proseAccuracy": 0
+   },
+   {
+    "badge": "Unverified / Raw Data Only",
+    "n": 48,
+    "share": 0.096,
+    "exAccuracy": 0.3333333333333333,
+    "proseAccuracy": 0.7708333333333334
+   },
+   {
+    "badge": "Verified (Upload-Assisted)",
+    "n": 13,
+    "share": 0.026,
+    "exAccuracy": 0.5384615384615384,
+    "proseAccuracy": 0.8461538461538461
+   }
+  ]
+ },
+ {
+  "run": "run5",
+  "file": "slice-cogito.jsonl",
+  "answers": 299,
+  "verified": {
+   "n": 219,
+   "share": 0.7324414715719063,
+   "exPrecision": 0.4520547945205479,
+   "exCi": [
+    0.38752964558524877,
+    0.5182330127334851
+   ],
+   "prosePrecision": 0.8310502283105022,
+   "proseCi": [
+    0.775814969043668,
+    0.8748714378031683
+   ]
+  },
+  "notVerified": {
+   "n": 80,
+   "exAccuracy": 0.05,
+   "proseAccuracy": 0.15
+  },
+  "badges": [
+   {
+    "badge": "Verified (Internal)",
+    "n": 210,
+    "share": 0.7023411371237458,
+    "exAccuracy": 0.45714285714285713,
+    "proseAccuracy": 0.8333333333333334
+   },
+   {
+    "badge": "No code ran",
+    "n": 64,
+    "share": 0.2140468227424749,
+    "exAccuracy": 0.046875,
+    "proseAccuracy": 0
+   },
+   {
+    "badge": "Unverified / Raw Data Only",
+    "n": 16,
+    "share": 0.05351170568561873,
+    "exAccuracy": 0.0625,
+    "proseAccuracy": 0.75
+   },
+   {
+    "badge": "Verified (Upload-Assisted)",
+    "n": 9,
+    "share": 0.030100334448160536,
+    "exAccuracy": 0.3333333333333333,
+    "proseAccuracy": 0.7777777777777778
+   }
+  ]
+ },
+ {
+  "run": "run5",
+  "file": "slice-cogito-no-outer.jsonl",
+  "answers": 100,
+  "verified": {
+   "n": 77,
+   "share": 0.77,
+   "exPrecision": 0.38961038961038963,
+   "exCi": [
+    0.288420845322659,
+    0.5012913820454289
+   ],
+   "prosePrecision": 0.8181818181818182,
+   "proseCi": [
+    0.7176351000395189,
+    0.8884884798995225
+   ]
+  },
+  "notVerified": {
+   "n": 23,
+   "exAccuracy": 0.13043478260869565,
+   "proseAccuracy": 0.08695652173913043
+  },
+  "badges": [
+   {
+    "badge": "Verified (Internal)",
+    "n": 73,
+    "share": 0.73,
+    "exAccuracy": 0.3972602739726027,
+    "proseAccuracy": 0.8082191780821918
+   },
+   {
+    "badge": "No code ran",
+    "n": 19,
+    "share": 0.19,
+    "exAccuracy": 0.05263157894736842,
+    "proseAccuracy": 0
+   },
+   {
+    "badge": "Verified (Upload-Assisted)",
+    "n": 4,
+    "share": 0.04,
+    "exAccuracy": 0.25,
+    "proseAccuracy": 1
+   },
+   {
+    "badge": "Unverified / Raw Data Only",
+    "n": 4,
+    "share": 0.04,
+    "exAccuracy": 0.5,
+    "proseAccuracy": 0.5
+   }
+  ]
+ },
+ {
+  "run": "run5",
+  "file": "slice-cogito-no-typecheck.jsonl",
+  "answers": 99,
+  "verified": {
+   "n": 71,
+   "share": 0.7171717171717171,
+   "exPrecision": 0.4225352112676056,
+   "exCi": [
+    0.3145283047701463,
+    0.5384946129654448
+   ],
+   "prosePrecision": 0.8309859154929577,
+   "proseCi": [
+    0.7274065601494254,
+    0.9005864277075953
+   ]
+  },
+  "notVerified": {
+   "n": 28,
+   "exAccuracy": 0.10714285714285714,
+   "proseAccuracy": 0.17857142857142858
+  },
+  "badges": [
+   {
+    "badge": "Verified (Internal)",
+    "n": 69,
+    "share": 0.696969696969697,
+    "exAccuracy": 0.42028985507246375,
+    "proseAccuracy": 0.8260869565217391
+   },
+   {
+    "badge": "No code ran",
+    "n": 22,
+    "share": 0.2222222222222222,
+    "exAccuracy": 0.045454545454545456,
+    "proseAccuracy": 0
+   },
+   {
+    "badge": "Unverified / Raw Data Only",
+    "n": 6,
+    "share": 0.06060606060606061,
+    "exAccuracy": 0.3333333333333333,
+    "proseAccuracy": 0.8333333333333334
+   },
+   {
+    "badge": "Verified (Upload-Assisted)",
+    "n": 2,
+    "share": 0.020202020202020204,
+    "exAccuracy": 0.5,
+    "proseAccuracy": 1
+   }
+  ]
+ },
+ {
+  "run": "run6",
+  "file": "slice-cogito.jsonl",
+  "answers": 300,
+  "verified": {
+   "n": 259,
+   "share": 0.8633333333333333,
+   "exPrecision": 0.3667953667953668,
+   "exCi": [
+    0.3104467014022862,
+    0.42703777594072195
+   ],
+   "prosePrecision": 0.7722007722007722,
+   "proseCi": [
+    0.7173616074460782,
+    0.8190831562442964
+   ]
+  },
+  "notVerified": {
+   "n": 41,
+   "exAccuracy": 0.14634146341463414,
+   "proseAccuracy": 0.4634146341463415
+  },
+  "badges": [
+   {
+    "badge": "Verified (Internal)",
+    "n": 251,
+    "share": 0.8366666666666667,
+    "exAccuracy": 0.3745019920318725,
+    "proseAccuracy": 0.7729083665338645
+   },
+   {
+    "badge": "Unverified / Raw Data Only",
+    "n": 41,
+    "share": 0.13666666666666666,
+    "exAccuracy": 0.14634146341463414,
+    "proseAccuracy": 0.4634146341463415
+   },
+   {
+    "badge": "Verified (Upload-Assisted)",
+    "n": 8,
+    "share": 0.02666666666666667,
+    "exAccuracy": 0.125,
+    "proseAccuracy": 0.75
+   }
+  ]
+ }
+]

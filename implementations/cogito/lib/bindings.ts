@@ -1,27 +1,53 @@
 // Host-side bindings exposed to sandboxed code. The sandbox reaches the outside
 // world ONLY through these functions.
+import { AsyncLocalStorage } from "node:async_hooks";
 import Database from "better-sqlite3";
 import path from "node:path";
 import { z } from "zod";
 import { MAX_RESULTS, MAX_SEARCHES_PER_TURN, webSearchAvailable } from "./websearch";
 import { FILES_TYPES } from "./files/binding";
+import { columnUnits } from "./units";
 
 const DB_PATH = process.env.DB_PATH ?? path.join(process.cwd(), "data", "chinook.sqlite");
 const MAX_ROWS = 500;
 
-let db: Database.Database | undefined;
+// The app always reads DB_PATH. The eval harness (evals/) runs each benchmark question against its own database
+// with withDatabase(), so concurrent questions on different databases don't share a connection.
+const dbScope = new AsyncLocalStorage<string>();
+const conns = new Map<string, Database.Database>();
 function conn() {
-  db ??= new Database(DB_PATH, { readonly: true, fileMustExist: true });
-  return db;
+  const file = dbScope.getStore() ?? DB_PATH;
+  let c = conns.get(file);
+  if (!c) conns.set(file, (c = new Database(file, { readonly: true, fileMustExist: true })));
+  return c;
+}
+
+/** Runs `fn` with db.query and db.schema reading the SQLite file at `file` (read-only) instead of DB_PATH. */
+export function withDatabase<T>(file: string, fn: () => T): T {
+  return dbScope.run(file, fn);
+}
+
+// Benchmark-only: the seeded-faults suite (evals/faults.ts) plants a wrong value in what db.query returns, inside
+// withQueryFault(). The app never sets it.
+type QueryFault = (rows: Record<string, unknown>[]) => Record<string, unknown>[];
+const faultScope = new AsyncLocalStorage<QueryFault>();
+export function withQueryFault<T>(fault: QueryFault, fn: () => T): T {
+  return faultScope.run(fault, fn);
 }
 
 export function dbQuery(sql: string, params: unknown[] = []) {
   const stmt = conn().prepare(sql);
   if (!stmt.reader) throw new Error("Only read-only SELECT statements are allowed");
-  const rows = stmt.all(...(params as never[])) as Record<string, unknown>[];
-  return rows.length > MAX_ROWS
-    ? { rows: rows.slice(0, MAX_ROWS), truncated: true, totalRows: rows.length }
-    : { rows, truncated: false, totalRows: rows.length };
+  const fault = faultScope.getStore();
+  const read = stmt.all(...(params as never[])) as Record<string, unknown>[];
+  const rows = fault ? fault(read) : read;
+  // Units declared in the ontology for the columns this query returns as they are (lib/units.ts).
+  const units = columnUnits(dbScope.getStore() ?? DB_PATH, stmt.columns());
+  return {
+    ...(rows.length > MAX_ROWS ? { rows: rows.slice(0, MAX_ROWS), truncated: true } : { rows, truncated: false }),
+    totalRows: rows.length,
+    ...(units ? { units } : {}),
+  };
 }
 
 export function dbSchema() {
@@ -202,9 +228,14 @@ export function parsePdf(spec: unknown): PdfSpec {
 // Type declarations shown to the model (kept next to the implementation so they stay in sync).
 export const BINDING_TYPES = `
 type Row = Record<string, string | number | null>;
+/** What a number is measured in. Money goes in currency (ISO code); unit is a word such as "ratio", "percent" or "ms". */
+type UnitMeta = { unit?: string; currency?: string; scale?: "one" | "thousand" | "million" | "billion"; period?: "day" | "week" | "month" | "quarter" | "year" };
+type Measure = UnitMeta & { value: number; $measure: true };
+/** Tag a computed number with its unit, currency, scale or period, e.g. measure(total, { currency: "USD", period: "month" }). The answer check reads it. */
+declare function measure(value: number, meta: UnitMeta): Measure;
 declare const db: {
-  /** Run a read-only SQL SELECT against the SQLite database (Chinook music store). Max ${MAX_ROWS} rows. */
-  query(sql: string, params?: (string | number | null)[]): { rows: Row[]; truncated: boolean; totalRows: number };
+  /** Run a read-only SQL SELECT against the SQLite database (Chinook music store). Max ${MAX_ROWS} rows. units: the declared unit of each column returned as is. */
+  query(sql: string, params?: (string | number | null)[]): { rows: Row[]; truncated: boolean; totalRows: number; units?: Record<string, UnitMeta> };
   /** List tables and columns. */
   schema(): { table: string; columns: { name: string; type: string; pk: boolean }[] }[];
 };

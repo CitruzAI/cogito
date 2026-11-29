@@ -1,0 +1,134 @@
+name: faults
+# Seeded faults (implementations/cogito/evals/faults.ts): does the Inner Door catch errors planted in runs that
+# were otherwise right? Starts when implementations/cogito/evals/faults.json changes on a bench/** branch, or by hand.
+# Same key handling as bench.yml: no pull_request trigger, the key only in the steps that call OpenRouter, and a
+# read-only token everywhere except the job that commits the results.
+#   1. run:    10-question dry run, cost projection and credit check; the rest of the sample only if both pass.
+#   2. report: faults.json and faults.md, committed with the raw rows to the branch.
+on:
+  push:
+    branches: ["bench/**"]
+    paths: ["implementations/cogito/evals/faults.json"]
+  workflow_dispatch:
+
+concurrency:
+  group: faults-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: implementations/cogito
+
+env:
+  LLM_FALLBACK_MODELS: ""
+  AIRLOCK_INNER_DOOR_DAILY_USD: "60"
+  VALIDATION_DAILY_USD: "60"
+  LLM_MAX_OUTPUT_TOKENS: "16384"
+  BIRD_DIR: ${{ github.workspace }}/implementations/cogito/evals/.data/bird
+
+jobs:
+  run:
+    if: github.repository == 'CitruzAI/cogito'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - id: cfg
+        run: |
+          echo "stage=$(jq -r '.stage // "dry"' evals/faults.json)" >> "$GITHUB_OUTPUT"
+          echo "budget=$(jq -r '.budget_usd // 15' evals/faults.json)" >> "$GITHUB_OUTPUT"
+      - name: Check the key
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: if [ -z "$OPENROUTER_API_KEY" ]; then echo "::error::Add the repository secret OPENROUTER_API_KEY first."; exit 1; fi
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/cache@v4
+        with:
+          path: implementations/cogito/evals/.data/bird
+          key: bird-minidev-sqlite-v1
+      - name: BIRD mini-dev
+        run: |
+          if [ ! -f "$BIRD_DIR/questions.json" ]; then pip install -q huggingface_hub pyarrow && python3 evals/prepare_bird.py; fi
+          rm -rf "$BIRD_DIR/raw"
+          rm -f evals/results/faults.jsonl
+      - name: Dry run (10 questions)
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          APP_DB_PATH: ${{ runner.temp }}/app.db
+          TRACES_DIR: ${{ runner.temp }}/traces
+        run: npx tsx evals/faults.ts --set dry --concurrency 4
+      - id: estimate
+        run: |
+          set +e
+          npx tsx evals/faults.ts --estimate --budget ${{ steps.cfg.outputs.budget }}
+          code=$?
+          set -e
+          echo "under_budget=$([ $code -eq 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - name: Check the OpenRouter credit covers the projection
+        id: credit
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: |
+          proj=$(jq -r '.totalUsd' evals/results/faults-estimate.json)
+          auth="Authorization: Bearer $OPENROUTER_API_KEY"
+          key_left=$(curl -fsS -H "$auth" https://openrouter.ai/api/v1/key 2>/dev/null | jq -r '.data.limit_remaining // empty' 2>/dev/null || true)
+          acct_left=$(curl -fsS -H "$auth" https://openrouter.ai/api/v1/credits 2>/dev/null | jq -r 'if .data.total_credits != null then (.data.total_credits - .data.total_usage) else empty end' 2>/dev/null || true)
+          left=$(printf '%s\n' $key_left $acct_left | sort -g | head -1)
+          if [ -z "$left" ]; then
+            echo "::warning::Couldn't read the OpenRouter credit left; going on with the projection alone."
+            echo "enough=true" >> "$GITHUB_OUTPUT"
+          elif awk -v l="$left" -v p="$proj" 'BEGIN { exit !(l >= p) }'; then
+            echo "[credit] \$$left left, projected \$$proj"
+            echo "enough=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::OpenRouter has \$$left left, less than the projected \$$proj."
+            echo "enough=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Full run
+        if: steps.cfg.outputs.stage == 'full' && steps.estimate.outputs.under_budget == 'true' && steps.credit.outputs.enough == 'true'
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          APP_DB_PATH: ${{ runner.temp }}/app.db
+          TRACES_DIR: ${{ runner.temp }}/traces
+        run: npx tsx evals/faults.ts --set all --concurrency 4
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: faults-results
+          path: |
+            implementations/cogito/evals/results/faults.jsonl
+            implementations/cogito/evals/results/faults-estimate.json
+          if-no-files-found: ignore
+
+  report:
+    needs: run
+    if: always() && github.repository == 'CitruzAI/cogito'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: ./.github/actions/setup
+      - uses: actions/download-artifact@v4
+        with:
+          name: faults-results
+          path: ${{ runner.temp }}/faults
+      - run: |
+          cp ${{ runner.temp }}/faults/faults.jsonl ${{ runner.temp }}/faults/faults-estimate.json evals/results/ 2>/dev/null || true
+          npx tsx evals/faults.ts --report >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit the results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add evals/results/faults.jsonl evals/results/faults-estimate.json evals/results/faults.json evals/results/faults.md
+          git commit -m "Seeded-faults results (run ${{ github.run_id }})" || exit 0
+          git pull --rebase origin "${{ github.ref_name }}"
+          git push origin "HEAD:${{ github.ref_name }}"

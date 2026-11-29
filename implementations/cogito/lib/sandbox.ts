@@ -39,6 +39,7 @@ globalThis.ui = {
   chart: (spec) => { __host_sync("ui.chart", JSON.stringify([spec])); },
   pdf: (spec) => { __host_sync("ui.pdf", JSON.stringify([spec])); },
 };
+globalThis.measure = (value, meta) => ({ value, ...(meta ?? {}), $measure: true });
 globalThis.db = {
   query: (sql, params) => JSON.parse(__host_sync("db.query", JSON.stringify([sql, params ?? []]))),
   schema: () => JSON.parse(__host_sync("db.schema", "[]")),
