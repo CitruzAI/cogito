@@ -67,10 +67,15 @@ Use the db_schema tool to see the tables and columns, and the sql_query tool to 
  * BIRD execution accuracy grades the result data each system executed, not its prose (evals/lib/ex.ts), so each
  * system is told which result counts: Cogito's last run_code return value, and plain tool calling's last sql_query.
  */
+const RESULT_RULES = `
+- Only the columns the question asks for, in the order it asks for them. No helper columns: leave out IDs, counts, names, totals and intermediate values the question doesn't ask for. A ratio, percentage, difference or average is one value, not the numbers it was computed from.
+- Only the rows the question asks for: one row when it asks for the highest, lowest or a single item, every row when it asks for a list. No LIMIT the question doesn't imply.
+- Values exactly as the database gives them: don't round, format or convert them (do that only in your written answer).
+- Explore and check first, then make that call last, so nothing runs after it.`;
 export const COGITO_RESULT = `
-The value returned by your last successful run_code call is graded as your result: make it exactly the requested data, as an array of rows with only the requested columns in the order asked (or the single requested value).`;
+The value returned by your last successful run_code call is graded as your result, so its return value must be exactly the requested data. Return rows as arrays in the asked column order (for example \`return rows.map((r) => [r.name])\`, or \`return [[ratio]]\` for a single value). Compute the requested values in SQL where you can, as the database would.${RESULT_RULES}`;
 export const PLAIN_RESULT = `
-The rows returned by your last sql_query call are graded as your result: make that last query the single SELECT that returns exactly the requested data, with only the requested columns in the order asked.`;
+The rows returned by your last sql_query call are graded as your result, so make that last query the single SELECT that returns exactly the requested data.${RESULT_RULES}`;
 export const graderFromEnv = (): "values" | "ex" => (process.env.BENCH_GRADER === "values" ? "values" : "ex");
 
 export const userMessage = (q: { question: string; evidence?: string }) =>

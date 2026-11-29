@@ -11,7 +11,7 @@ import { phase5Plan, projectCost } from "../evals/lib/budget";
 import { summarize, wilson, type RunResult } from "../evals/lib/stats";
 import { gradeStress, stubSearchPayload, type StressCase } from "../evals/lib/stress";
 import { renderChart } from "../evals/lib/chart";
-import { configFor, userMessage, MODES } from "../evals/lib/runners";
+import { configFor, userMessage, MODES, COGITO_RESULT, PLAIN_RESULT } from "../evals/lib/runners";
 import { dbQuery, dbSchema, withDatabase } from "../lib/bindings";
 import { cogitoResult, gradeEx, sameResult, toRows } from "../evals/lib/ex";
 import { isCreditError } from "../evals/lib/credit";
@@ -204,4 +204,12 @@ test("EX grader: BIRD's set comparison on the result each system executed", () =
   assert.equal(gradeEx(undefined, []).correct, false, "no executed result is wrong, even against an empty gold result");
   const big = Array.from({ length: 501 }, (_, i) => [i]);
   assert.equal(gradeEx({ source: "last sql_query", rows: big.slice(0, 500), truncated: true }, big).goldOverCap, true);
+});
+
+test("runners: both systems get the same rules for the graded result", () => {
+  const rules = (p: string) => p.slice(p.indexOf("\n- "));
+  assert.ok(rules(COGITO_RESULT).includes("Only the columns the question asks for"));
+  assert.equal(rules(COGITO_RESULT), rules(PLAIN_RESULT), "Cogito and plain tool calling are graded under the same rules");
+  assert.match(COGITO_RESULT, /last successful run_code/);
+  assert.match(PLAIN_RESULT, /last sql_query/);
 });

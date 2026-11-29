@@ -2,7 +2,7 @@
 
 Total inference spent: **$12.51** (OpenRouter-reported costs, dry run included).
 
-Grading: BIRD execution accuracy. The result each system executed (plain tool calling: its last SQL query; Cogito: the return value of its last code run) must equal the gold SQL's result as a set of rows, as BIRD's evaluator compares them. Deviations from the official evaluator are listed in [evals/README.md](../README.md). "Values in prose" is a lenient secondary score: every gold value appears in the written answer.
+Grading: BIRD execution accuracy. The result each system executed (plain tool calling: its last SQL query; Cogito: the return value of its last code run) must equal the gold SQL's result as a set of rows, as BIRD's evaluator compares them. Deviations from the official evaluator are listed in [evals/README.md](../../README.md). "Values in prose" is a lenient secondary score: every gold value appears in the written answer.
 16 headline questions have a gold result over the 500-row cap, so no system can match them.
 
 ## Headline: BIRD mini-dev (SQLite, all questions)

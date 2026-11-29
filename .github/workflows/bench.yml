@@ -165,12 +165,19 @@ jobs:
           FRONTIER_MODEL: ${{ needs.dry.outputs.frontier }}
           APP_DB_PATH: ${{ runner.temp }}/app.db
           TRACES_DIR: ${{ runner.temp }}/traces
-        run: npx tsx evals/${{ matrix.task.cmd }} --concurrency 4 --out evals/results/${{ matrix.task.name }}.jsonl
+          TASK: ${{ matrix.task.name }}
+        run: |
+          # run.json's optional "tasks" list re-runs only those result files; the others stay as committed.
+          if ! jq -e --arg t "$TASK" '(.tasks // []) as $l | ($l | length) == 0 or ($l | index($t)) != null' evals/run.json > /dev/null; then
+            echo "Skipping $TASK: not in run.json tasks."; exit 0
+          fi
+          npx tsx evals/${{ matrix.task.cmd }} --concurrency 4 --out "evals/results/$TASK.jsonl"
       - if: always()
         uses: actions/upload-artifact@v4
         with:
           name: results-${{ matrix.task.name }}
           path: implementations/cogito/evals/results/${{ matrix.task.name }}.jsonl
+          if-no-files-found: ignore
 
   report:
     needs: [dry, run]
