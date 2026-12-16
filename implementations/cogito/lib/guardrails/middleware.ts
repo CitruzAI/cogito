@@ -6,13 +6,14 @@ import type { AbstractAgent } from "@ag-ui/client";
 import { partialInstruction, partialNoteText, refusalText, type DeniedCategory } from "../scope";
 import { withTurnBudget } from "../turn-budget";
 import { MAX_CLASSIFIED_CHARS } from "./classifier";
-import { precheck, type Verdict } from "./precheck";
+import { lastUserTurns, precheck, type Verdict } from "./precheck";
 import { classifierConfigFromEnv } from "./classifier";
 import { scopeHealth } from "./health";
 import { airlockConfig, type CogitoConfig } from "../airlock/config";
 import { outerDoorDecision, POLICY_ID } from "../airlock/badges";
 import { OUTER_DOOR_OFF } from "../airlock/trace";
 import { currentTurnBudget } from "../turn-budget";
+import { step } from "../tracing/langfuse";
 
 export function refusalEvents(input: Pick<RunAgentInput, "threadId" | "runId">, category: DeniedCategory, messageId = crypto.randomUUID()): BaseEvent[] {
   const { threadId, runId } = input;
@@ -76,7 +77,7 @@ export function scopeGuard(check: (messages: RunAgentInput["messages"]) => Promi
         pass();
         return () => { closed = true; inner?.unsubscribe(); };
       }
-      check(input.messages)
+      step("Outer Door", "guardrail", lastUserTurns(input.messages as { role: string; content?: unknown }[]), () => check(input.messages))
         .then((v) => {
           if (closed) return;
           log(v);

@@ -11,6 +11,7 @@ import { FilesBinding } from "./files/binding";
 import { fileStore } from "./files/store";
 import { scopePrompt } from "./scope";
 import { signOutput } from "./validation/sign";
+import { step } from "./tracing/langfuse";
 import { APP_NAME, COMPANY_NAME } from "./app-info";
 
 /** Cost guard: at most this many LLM steps (tool round-trips) per run. */
@@ -45,7 +46,7 @@ On error you get the message back: fix the code and call again.`,
     const owner = ctx?.agent?.resourceId;
     const threadId = ctx?.agent?.threadId;
     const files = owner && threadId ? new FilesBinding(fileStore(), { owner, threadId }) : undefined;
-    return signOutput(await runChamber(code, { files }));
+    return signOutput(await step("run_code", "tool", { code }, () => runChamber(code, { files })));
   },
 });
 

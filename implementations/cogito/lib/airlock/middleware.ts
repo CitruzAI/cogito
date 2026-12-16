@@ -16,6 +16,7 @@ import { ontologyHash } from "../chamber/typecheck";
 import { bindingTypes } from "../bindings";
 import { lastUserTurns } from "../guardrails/precheck";
 import { turnIndex } from "../metrics/turn";
+import { step } from "../tracing/langfuse";
 
 const TEXT = new Set<string>([EventType.TEXT_MESSAGE_START, EventType.TEXT_MESSAGE_CONTENT, EventType.TEXT_MESSAGE_END, EventType.TEXT_MESSAGE_CHUNK]);
 type TextEvent = BaseEvent & { messageId?: string; delta?: string; role?: string };
@@ -66,10 +67,10 @@ export function innerDoorMiddleware(owner: string, deps: InnerDoorDeps = {}) {
           save(null, input);
           deps.onOutcome?.(null, input);
         } else {
-          const outcome = await runInnerDoor(
+          const outcome = await step("Inner Door", "guardrail", { draft }, () => runInnerDoor(
             { question: lastUserTurns(input.messages as { role: string; content?: unknown }[]).message, draft, attempts, calls: turn?.chamber?.calls ?? [] },
             { verify: deps.verify ?? defaultVerify, synthesize: deps.synthesize ?? defaultSynthesize, maxVerifyRetries: cfg.maxVerifyRetries },
-          ).catch((e): InnerDoorOutcome => {
+          )).catch((e): InnerDoorOutcome => {
             console.error("[airlock] inner door failed:", (e as Error).message);
             return { finalText: "", badge: "Unverified / Raw Data Only", attempts: [], failedClosed: "unavailable", unavailable: "error" };
           });
