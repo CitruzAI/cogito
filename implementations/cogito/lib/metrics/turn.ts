@@ -7,6 +7,7 @@ import { Observable, type Subscription } from "rxjs";
 import { EventType, type BaseEvent, type RunAgentInput } from "@ag-ui/core";
 import type { AbstractAgent } from "@ag-ui/client";
 import { appDb } from "../appdb";
+import { startGeneration } from "../tracing/langfuse";
 
 /** One model call. costUsd is null when the provider didn't report a cost. */
 export type CallCost = {
@@ -48,39 +49,64 @@ function costFrom(providerMetadata: unknown): number | null {
   return typeof cost === "number" && Number.isFinite(cost) ? cost : null;
 }
 
-type StreamPart = { type: string; modelId?: string; usage?: Usage; providerMetadata?: unknown };
+type StreamPart = { type: string; modelId?: string; usage?: Usage; providerMetadata?: unknown; delta?: string; toolName?: string; input?: unknown; error?: unknown };
+type ContentPart = { type: string; text?: string; toolName?: string; input?: unknown };
 type Model = {
   modelId: string;
   doStream(opts: unknown): Promise<{ stream: ReadableStream<StreamPart> } & Record<string, unknown>>;
-  doGenerate(opts: unknown): Promise<{ usage?: Usage; providerMetadata?: unknown; response?: { modelId?: string } } & Record<string, unknown>>;
+  doGenerate(opts: unknown): Promise<{ content?: ContentPart[]; usage?: Usage; providerMetadata?: unknown; response?: { modelId?: string } } & Record<string, unknown>>;
 };
 
-/** Wraps an AI SDK language model so each call records its OpenRouter cost into the current turn. */
+/** What the model wrote, for the trace: plain text, or an object when there is reasoning or a tool call too. */
+function outputOf(parts: ContentPart[]) {
+  const all = (type: string) => parts.filter((p) => p.type === type).map((p) => p.text ?? "").join("");
+  const text = all("text");
+  const reasoning = all("reasoning");
+  const toolCalls = parts.filter((p) => p.type === "tool-call").map((p) => ({ name: p.toolName, input: p.input }));
+  if (!reasoning && !toolCalls.length) return text;
+  return { ...(text ? { text } : {}), ...(reasoning ? { reasoning } : {}), ...(toolCalls.length ? { toolCalls } : {}) };
+}
+
+/** Wraps an AI SDK language model so each call records its OpenRouter cost into the current turn, and its step in the trace. */
 export function metered<M extends object>(model: M, label = "Main LLM"): M {
   const m = model as unknown as Model;
   const doStream = async (opts: unknown) => {
-    const res = await m.doStream(opts);
+    const gen = startGeneration(label, { model: m.modelId, input: (opts as { prompt?: unknown } | undefined)?.prompt });
+    const res = await m.doStream(opts).catch((e) => { gen?.fail(e); throw e; });
     let modelId = m.modelId;
     let done = false;
+    const written: ContentPart[] = [];
     const stream = res.stream.pipeThrough(new TransformStream<StreamPart, StreamPart>({
       transform(part, ctl) {
         if (part.type === "response-metadata" && part.modelId) modelId = part.modelId;
+        if (gen && (part.type === "text-delta" || part.type === "reasoning-delta" || part.type === "tool-call")) {
+          gen.firstToken();
+          written.push({ type: part.type.replace("-delta", ""), text: part.delta, toolName: part.toolName, input: part.input });
+        }
+        if (part.type === "error") gen?.fail(part.error, { output: outputOf(written), model: modelId });
         if (part.type === "finish" && !done) {
           done = true;
-          recordCall({ label, model: modelId, costUsd: costFrom(part.providerMetadata), inputTokens: tokens(part.usage?.inputTokens), outputTokens: tokens(part.usage?.outputTokens) });
+          const call = { model: modelId, costUsd: costFrom(part.providerMetadata), inputTokens: tokens(part.usage?.inputTokens), outputTokens: tokens(part.usage?.outputTokens) };
+          recordCall({ label, ...call });
+          gen?.end({ ...call, output: outputOf(written) });
         }
         ctl.enqueue(part);
       },
       flush() {
         // A stream that ended without a finish part (aborted, errored) was still a call, with an unknown cost.
-        if (!done) recordCall({ label, model: modelId, costUsd: null });
+        if (done) return;
+        recordCall({ label, model: modelId, costUsd: null });
+        gen?.fail("the stream ended early", { output: outputOf(written), model: modelId });
       },
     }));
     return { ...res, stream };
   };
   const doGenerate = async (opts: unknown) => {
-    const res = await m.doGenerate(opts);
-    recordCall({ label, model: res.response?.modelId ?? m.modelId, costUsd: costFrom(res.providerMetadata), inputTokens: tokens(res.usage?.inputTokens), outputTokens: tokens(res.usage?.outputTokens) });
+    const gen = startGeneration(label, { model: m.modelId, input: (opts as { prompt?: unknown } | undefined)?.prompt });
+    const res = await m.doGenerate(opts).catch((e) => { gen?.fail(e); throw e; });
+    const call = { model: res.response?.modelId ?? m.modelId, costUsd: costFrom(res.providerMetadata), inputTokens: tokens(res.usage?.inputTokens), outputTokens: tokens(res.usage?.outputTokens) };
+    recordCall({ label, ...call });
+    gen?.end({ ...call, output: outputOf(res.content ?? []) });
     return res;
   };
   return new Proxy(model, {

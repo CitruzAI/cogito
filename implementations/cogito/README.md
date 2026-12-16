@@ -25,6 +25,7 @@ The app is built with Next.js, Mastra (the agent), CopilotKit and AG-UI (the cha
 | `lib/bindings.ts`, `lib/websearch.ts`, `lib/files/` | The Capability Bridges and the type declarations the model sees. |
 | `lib/airlock/` | Config flags, the Inner Door, badges, traces and replay. |
 | `lib/scope.ts`, `lib/guardrails/` | The scope definition and the Outer Door. |
+| `lib/tracing/` | Optional Langfuse tracing. |
 | `app/` | The chat UI and API routes. |
 
 ## Quickstart
@@ -53,6 +54,8 @@ The full list, with comments, is in [`.env.example`](.env.example).
 | `AIRLOCK_MAX_CODE_RETRIES`, `AIRLOCK_MAX_VERIFY_RETRIES` | `2`, `1` | Retry budgets for the type check and the Inner Door. |
 | `DATABASE_URL` | `file:.data/cogito.db` (dev), `file:/data/cogito.db` (prod) | SQLite file for chats and memory. |
 | `TRACES_DIR` | `traces/` next to the database | Where Airlock Traces are written. |
+| `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` | unset | Send a trace of each chat turn to Langfuse. Off unless both are set. |
+| `LANGFUSE_BASE_URL` | `https://cloud.langfuse.com` | The Langfuse server: another cloud region or your own. |
 | `PARALLEL_API_KEY` | unset | Turns on the `web.search` binding. Without it, the binding is left out. |
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` | unset | Store attachments in a private Cloudflare R2 bucket instead of on disk. |
 | `GUARD_CLASSIFIER`, `GUARD_MIN_CONFIDENCE` | `on`, `0.7` | The Outer Door's classifier and the confidence a decline needs. |
@@ -103,6 +106,14 @@ npx cogito replay traces/<trace_id>.json
 ```
 
 It re-runs the final code with each bridge stubbed by its recorded response, and exits 0 when the output matches or 1 with a diff. Traces contain the user's question and the data the code read, so treat the folder like the chat database.
+
+## Langfuse
+
+With the Langfuse keys set, each chat turn also becomes a trace in Langfuse: the scope check, every model call with its tokens and cost, each `run_code` call, the Inner Door, and the badge as a score. Traces are grouped by chat, and each one holds the ID of its Airlock Trace (`airlock_trace_id`). The server log says at startup whether the keys work.
+
+Traces include questions, answers, code and query results, so data from uploaded files can reach Langfuse. API keys and image bytes are left out. If Langfuse is down, chats carry on and the failure is logged.
+
+"Check this answer" clicks run outside a chat turn, so they are not traced.
 
 ## Deploy
 

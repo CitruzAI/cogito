@@ -12,6 +12,7 @@ import type { Verdict } from "@/lib/guardrails/precheck";
 import { scopeHealth } from "@/lib/guardrails/health";
 import { threadRunner } from "@/lib/threads";
 import { airlockTraceMiddleware, innerDoorMiddleware } from "@/lib/airlock/middleware";
+import { langfuseMiddleware } from "@/lib/tracing/middleware";
 
 export const runtime = "nodejs";
 
@@ -45,10 +46,10 @@ const copilot = new CopilotRuntime({
     const owner = callerOf(request).id;
     const agents = MastraAgent.getLocalAgents({ mastra, resourceId: owner });
     // Order matters: metrics time the whole run (both Airlock doors included); the trace recorder opens the turn's
-    // state and writes the Airlock Trace at the end; the Outer Door (scope check) reads the user's own words; the
+    // state and writes the Airlock Trace at the end; Langfuse (when configured) traces the turn; the Outer Door (scope check) reads the user's own words; the
     // Inner Door holds the final answer until it is verified; then attachments become text notes for the model.
     for (const a of Object.values(agents)) {
-      a.use(turnMetricsMiddleware(owner), airlockTraceMiddleware(), scopeGuard(undefined, logVerdict), innerDoorMiddleware(owner), attachmentsMiddleware(owner, fileStore));
+      a.use(turnMetricsMiddleware(owner), airlockTraceMiddleware(), langfuseMiddleware(owner), scopeGuard(undefined, logVerdict), innerDoorMiddleware(owner), attachmentsMiddleware(owner, fileStore));
     }
     return agents;
   },

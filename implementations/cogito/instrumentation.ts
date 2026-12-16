@@ -18,5 +18,10 @@ export async function register() {
         .then(() => console.log(`[files] attachments stored in R2 bucket ${cfg.bucket}: write/read check ok`))
         .catch((e) => console.error(`[files] R2 bucket ${cfg.bucket} check failed: ${(e as Error).message}`));
     }
+    // Langfuse: say in the deploy log whether chat turns are traced and the keys work.
+    const { langfuseConfigFromEnv, probeLangfuse } = await import("./lib/tracing/langfuse");
+    const lf = langfuseConfigFromEnv();
+    if (lf) void probeLangfuse(lf).then((line) => console.log(line));
+    else console.log("[langfuse] tracing off (no keys)");
   }
 }
